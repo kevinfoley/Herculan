@@ -134,9 +134,10 @@ public sealed class Es1ZoneScene {
 	/// world file in its 14-short layout (docs/es1/formats/wld-world.md#the-expansions-copies), builds the clouds at
 	/// its short 12 and loads the ground texture with its short 13.
 	/// </param>
+	/// <param name="ownZone">The mission's own zone (<see cref="Es1OwnZone"/>), or null to read the zone's file.</param>
 	/// <exception cref="FileNotFoundException">The zone file is missing, which retail asserts on (<c>terrain.cpp</c> line <c>0x32</c>).</exception>
 	public static Es1ZoneScene Load(GameContent content, Es1Theater theater, short zone, Es1CockpitScheme? scheme = null,
-			bool expansion = false) {
+			bool expansion = false, Es1ZoneDat? ownZone = null) {
 		var theaterPalette = content.Read("dpl", theater.PaletteName + ".DPL") is { } paletteBytes
 			? new DynamixPaletteTransformer().Parse(paletteBytes)
 			: null;
@@ -170,8 +171,7 @@ public sealed class Es1ZoneScene {
 
 		var shapes = new List<Es1PlacedShape>();
 		if (zone >= 0) {
-			byte[] zoneBytes = content.ReadRequired("dat", $"ZONE{zone}.DAT");
-			var file = new Es1ZoneDatTransformer().Parse(zoneBytes)
+			var file = ownZone ?? new Es1ZoneDatTransformer().Parse(content.ReadRequired("dat", $"ZONE{zone}.DAT"))
 				?? throw new InvalidDataException($"dat\\ZONE{zone}.DAT does not read as an ES1 zone file.");
 
 			foreach (var record in file.Shapes) {

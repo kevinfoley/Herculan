@@ -21,16 +21,16 @@ internal sealed class Es1EditorMission : OpenMission {
 	private const int StartBack = 12000, StartUp = 5000;
 
 	private readonly Es1PlacementTables _tables;
-	private readonly Func<IReadOnlyList<short>, Es1ZoneScene> _loadScene;
+	private readonly Func<Es1MissionDocument, Es1ZoneScene> _loadScene;
 	private readonly Es1Ground _ground;
 
-	private Es1EditorMission(string name, Es1MissionDocument source, Func<IReadOnlyList<short>, Es1ZoneScene> loadScene, Es1Build build,
+	private Es1EditorMission(string name, Es1MissionDocument source, Func<Es1MissionDocument, Es1ZoneScene> loadScene, Es1Build build,
 			Es1UnitBuilder builder, Es1PlacementTables tables, Es1UnitCatalog catalog, Es1WeaponOffers offers, LoadoutPresets presets,
 			Es1ZoneCatalog zones) : base(name) {
 		_tables = tables;
 		_loadScene = loadScene;
 		Source = source;
-		Scene = loadScene(source.Layout.HeaderWords);
+		Scene = loadScene(source);
 		var units = new Es1Units(builder);
 		var plan = Es1LayoutPlacement.Place(source.Layout, tables);
 		Index = new Es1MissionIndex(plan, plan.Objects.OfType<Es1PlannedObject>().Select(units.Build).OfType<Es1PlacedObject>());
@@ -292,8 +292,14 @@ internal sealed class Es1EditorMission : OpenMission {
 				return null;
 			}
 
-			return Show(name, Es1MissionDocument.Read(msn, Text(Es1TextLanguage.English), Text(Es1TextLanguage.French), Text(Es1TextLanguage.German)),
-				shellContent, simulatorContent, builder, tables, catalog, build, out failure, offers, presets, zones);
+			var ownZone = Es1SavedMissions.ReadZone(shellContent, name, out failure);
+			if (failure != null) {
+				return null;
+			}
+
+			var source = Es1MissionDocument.Read(msn, Text(Es1TextLanguage.English), Text(Es1TextLanguage.French), Text(Es1TextLanguage.German));
+			source.OwnZone = ownZone;
+			return Show(name, source, shellContent, simulatorContent, builder, tables, catalog, build, out failure, offers, presets, zones);
 		} catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException) {
 			failure = ex.Message;
 			return null;
@@ -329,7 +335,8 @@ internal sealed class Es1EditorMission : OpenMission {
 
 		failure = null;
 		return new Es1EditorMission(name, source,
-			header => Es1ZoneScene.Load(simulatorContent, TheaterOf(header), header[Es1HeaderWords.Zone], expansion: build.IsExpansion),
+			document => Es1ZoneScene.Load(simulatorContent, TheaterOf(document.Layout.HeaderWords), document.Layout.HeaderWords[Es1HeaderWords.Zone],
+				expansion: build.IsExpansion, ownZone: document.OwnZone),
 			build, builder, tables, catalog, offers ?? new Es1WeaponOffers(shellContent, builder, new Es1EditorSettings()),
 			presets ?? new LoadoutPresets(), zones ?? new Es1ZoneCatalog(shellContent, simulatorContent));
 	}
@@ -337,9 +344,9 @@ internal sealed class Es1EditorMission : OpenMission {
 	private static Es1Theater TheaterOf(IReadOnlyList<short> header) =>
 		new(header[Es1HeaderWords.Theater], header[Es1HeaderWords.TimeOfDay], header[Es1HeaderWords.Visibility]);
 
-	// Loads the scene the header now picks. A load that fails throws before anything is replaced.
+	// Loads the scene the header and the mission's own zone now make. A load that fails throws before anything is replaced.
 	private void ReloadScene() {
-		Scene = _loadScene(Source.Layout.HeaderWords);
+		Scene = _loadScene(Source);
 		var (least, greatest) = Extent();
 		_ground.Fit(least, greatest);
 		SceneChanged?.Invoke();

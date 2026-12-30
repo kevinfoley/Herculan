@@ -8,14 +8,16 @@ namespace HercWorks.Core.Data.File.Msn;
 /// part in. It is a zip archive holding, at its top level, one <c>.MSN</c>, the mission's text under the same stem in one
 /// or more of the languages the shell reads, optionally its about file under the same stem (<see cref="MissionAbout"/>), and
 /// optionally the header and heightmap of the mission's own zone under the same stem (<see cref="ZoneFiles"/>): the files a
-/// saved mission keeps in the install, as they are there. Any other file in it is ignored.
+/// saved mission keeps in the install, as they are there. An ES1 mission's own zone is one file, <see cref="Es1OwnZone"/>'s.
+/// Any other file in it is ignored.
 ///
 /// <para>A bundle comes from anyone, so the reader trusts nothing in it. It reads the archive into memory, at most
 /// <see cref="MaxFileSize"/>, and extracts nothing to disk, so no entry's name ever reaches a path. It refuses an archive of
 /// more than <see cref="MaxEntries"/> entries, a file in a folder, two entries of one name, a text, about or zone file not
 /// named for the mission, an entry that claims or inflates to more than <see cref="MaxEntrySize"/>
-/// (<see cref="MissionAbout.MaxSize"/> for the about file, <see cref="ZoneFiles.MaxHeightmapSize"/> for each zone file), one
-/// zone file without the other, a zone <see cref="ZoneFiles.Read"/> refuses, and any archive the zip reader cannot read; it
+/// (<see cref="MissionAbout.MaxSize"/> for the about file, <see cref="ZoneFiles.MaxHeightmapSize"/> for each zone file,
+/// <see cref="Es1OwnZone.MaxSize"/> for ES1's), one
+/// zone file without the other, a zone <see cref="ZoneFiles.Read"/> or <see cref="Es1OwnZone.Read"/> refuses, and any archive the zip reader cannot read; it
 /// inflates only the entries it takes, so the cap on each bounds the whole read.</para>
 /// </summary>
 public sealed class MissionBundle {
@@ -36,12 +38,14 @@ public sealed class MissionBundle {
 
 	private readonly Dictionary<string, byte[]> _texts;
 
-	private MissionBundle(string name, byte[] msn, Dictionary<string, byte[]> texts, MissionAbout? about, ZoneFiles? zone) {
+	private MissionBundle(string name, byte[] msn, Dictionary<string, byte[]> texts, MissionAbout? about, ZoneFiles? zone,
+			Es1ZoneDat? es1Zone) {
 		Name = name;
 		Msn = msn;
 		_texts = texts;
 		About = about;
 		Zone = zone;
+		Es1Zone = es1Zone;
 	}
 
 	/// <summary>The mission's name: its <c>.MSN</c>'s file name without the extension, as the bundle spells it.</summary>
@@ -58,6 +62,9 @@ public sealed class MissionBundle {
 
 	/// <summary>The mission's own zone, or null when the bundle has none.</summary>
 	public ZoneFiles? Zone { get; }
+
+	/// <summary>An ES1 mission's own zone, or null when the bundle has none.</summary>
+	public Es1ZoneDat? Es1Zone { get; }
 
 	/// <summary>The mission's text under an extension (with its dot, any case), or null when the bundle has none.</summary>
 	/// <param name="extension">The extension.</param>
@@ -124,6 +131,7 @@ public sealed class MissionBundle {
 		ZipArchiveEntry? about = null;
 		ZipArchiveEntry? zoneHeader = null;
 		ZipArchiveEntry? zoneHeightmap = null;
+		ZipArchiveEntry? es1Zone = null;
 		var texts = new List<(string Extension, ZipArchiveEntry Entry)>();
 		var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		foreach (var entry in entries) {
@@ -167,6 +175,13 @@ public sealed class MissionBundle {
 				}
 
 				zoneHeightmap = entry;
+			} else if (extension.Equals(Es1OwnZone.Extension, StringComparison.OrdinalIgnoreCase)) {
+				if (es1Zone != null) {
+					failure = $"The bundle holds two zones, {es1Zone.FullName} and {name}.";
+					return null;
+				}
+
+				es1Zone = entry;
 			} else if (textExtensions.Any(text => text.Equals(extension, StringComparison.OrdinalIgnoreCase))) {
 				texts.Add((extension.ToUpperInvariant(), entry));
 			}
@@ -178,7 +193,7 @@ public sealed class MissionBundle {
 		}
 
 		string stem = Path.GetFileNameWithoutExtension(mission.FullName);
-		if (texts.Select(text => text.Entry).Append(about).Append(zoneHeader).Append(zoneHeightmap)
+		if (texts.Select(text => text.Entry).Append(about).Append(zoneHeader).Append(zoneHeightmap).Append(es1Zone)
 				.FirstOrDefault(entry => entry != null && !Path.GetFileNameWithoutExtension(entry.FullName).Equals(stem, StringComparison.OrdinalIgnoreCase))
 				is { } stray) {
 			failure = $"The bundle's {stray.FullName} is not named for its mission, {mission.FullName}.";
@@ -232,8 +247,21 @@ public sealed class MissionBundle {
 			}
 		}
 
+		Es1ZoneDat? es1ZoneFile = null;
+		if (es1Zone != null) {
+			if (ReadEntry(es1Zone, Es1OwnZone.MaxSize, out failure) is not { } bytes) {
+				return null;
+			}
+
+			es1ZoneFile = Es1OwnZone.Read(bytes, out string? why);
+			if (es1ZoneFile == null) {
+				failure = $"{es1Zone.FullName}: {why}";
+				return null;
+			}
+		}
+
 		failure = null;
-		return new MissionBundle(stem, msn, textBytes, aboutText, zone);
+		return new MissionBundle(stem, msn, textBytes, aboutText, zone, es1ZoneFile);
 	}
 
 	/// <summary>
@@ -246,8 +274,9 @@ public sealed class MissionBundle {
 	/// <param name="texts">The mission's text in each language, by extension with its dot.</param>
 	/// <param name="about">The about text; null or blank for none.</param>
 	/// <param name="zone">The zone's files; null for none.</param>
+	/// <param name="es1Zone">An ES1 mission's own zone; null for none.</param>
 	public static byte[] Write(string name, byte[] msn, IReadOnlyDictionary<string, byte[]> texts, MissionAbout? about,
-			ZoneFiles? zone) {
+			ZoneFiles? zone, Es1ZoneDat? es1Zone = null) {
 		using var buffer = new MemoryStream();
 		using (var archive = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true)) {
 			Add(MissionExtension, msn);
@@ -262,6 +291,10 @@ public sealed class MissionBundle {
 			if (zone != null) {
 				Add(ZoneFiles.HeaderExtension, zone.WriteHeader());
 				Add(ZoneFiles.HeightmapExtension, zone.WriteHeightmap());
+			}
+
+			if (es1Zone != null) {
+				Add(Es1OwnZone.Extension, Es1OwnZone.Write(es1Zone));
 			}
 
 			void Add(string extension, byte[] bytes) {

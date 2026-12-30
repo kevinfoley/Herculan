@@ -1,3 +1,4 @@
+using HercWorks.Core.Data.File.Dat.Sim;
 using HercWorks.Core.Io.Transform.Common;
 
 namespace HercWorks.Core.Data.File.Msn.Es1;
@@ -9,7 +10,10 @@ public enum Es1TextLanguage {
 	German,
 }
 
-/// <summary>An ES1 mission's document: its <c>.MSN</c> with its text in each <see cref="Es1TextLanguage"/> it has.</summary>
+/// <summary>
+/// An ES1 mission's document: its <c>.MSN</c> with its text in each <see cref="Es1TextLanguage"/> it has, and its own zone when it
+/// has one.
+/// </summary>
 public sealed class Es1MissionDocument : MissionDocument {
 	private readonly Es1MissionText?[] _texts;
 
@@ -56,6 +60,21 @@ public sealed class Es1MissionDocument : MissionDocument {
 	/// <param name="language">The language.</param>
 	public Es1MissionText? TextIn(Es1TextLanguage language) => _texts[(int)language];
 
+	/// <summary>
+	/// The mission's own zone (<see cref="Es1OwnZone"/>), whose number the header has, or null when it is played in an archive's.
+	/// It is never changed in place: an edit puts another in its place (<see cref="SetOwnZone"/>). Setting it here is for opening a
+	/// mission, and is no edit.
+	/// </summary>
+	public Es1ZoneDat? OwnZone { get; set; }
+
+	/// <summary>Gives the mission its own zone, or another in place of the one it has, or takes it away. The header's number is set apart.</summary>
+	/// <param name="zone">The zone, or null for none.</param>
+	public MsnEdit SetOwnZone(Es1ZoneDat? zone) {
+		var before = Begin(new OwnZonePart());
+		OwnZone = zone;
+		return End(before);
+	}
+
 	/// <inheritdoc/>
 	private protected override MissionLayout BuildLayout() => Es1MissionLayout.Build(Mission);
 
@@ -87,6 +106,15 @@ public sealed class Es1MissionDocument : MissionDocument {
 		var before = Begin(new TextPart());
 		_texts[(int)Language] = edited;
 		return End(before);
+	}
+
+	/// <summary>The mission's own zone, which is replaced and never written into, so that the part holds the zone itself.</summary>
+	private sealed record OwnZonePart : DocumentPart {
+		/// <inheritdoc/>
+		public override object? Copy(MissionDocument document) => ((Es1MissionDocument)document).OwnZone;
+
+		/// <inheritdoc/>
+		public override void Restore(MissionDocument document, object? state) => ((Es1MissionDocument)document).OwnZone = (Es1ZoneDat?)state;
 	}
 
 	/// <summary>The text in every language, null where the mission has none.</summary>

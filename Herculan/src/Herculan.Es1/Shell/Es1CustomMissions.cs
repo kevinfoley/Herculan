@@ -1,3 +1,4 @@
+using HercWorks.Core.Data.File.Dat.Sim;
 using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Data.File.Msn.Es1;
 using HercWorks.Core.Io.Transform.Common;
@@ -44,6 +45,25 @@ public sealed class Es1CustomMissions(string installRoot, Es1Build build) : Cust
 			: null;
 	}
 
+	/// <summary>Why a loose mission's own zone does not read, or null.</summary>
+	/// <param name="name">The mission's name.</param>
+	protected override string? WhyNotLoose(string name) {
+		string path = Es1SavedMissions.ZonePath(InstallRoot, name);
+		try {
+			if (!File.Exists(path)) {
+				return null;
+			}
+
+			Es1OwnZone.Read(File.ReadAllBytes(path), out string? failure);
+			return failure == null ? null : $"{Path.GetFileName(path)}: {failure}";
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			return ex.Message;
+		}
+	}
+
+	/// <summary>The mission's own zone.</summary>
+	protected override IReadOnlyList<string> OtherExtensions => [Es1OwnZone.Extension];
+
 	/// <summary>Loads a mission for the simulator, or answers null with the reason it does not load.</summary>
 	/// <param name="shell">The shell's content, whose language picks the text.</param>
 	/// <param name="mission">The mission.</param>
@@ -53,16 +73,18 @@ public sealed class Es1CustomMissions(string installRoot, Es1Build build) : Cust
 		try {
 			Es1MissionFile? file;
 			byte[]? text;
+			Es1ZoneDat? ownZone;
 			if (mission.Form == CustomMissionForm.Loose) {
-				file = Es1SingleMission.ReadMission(InstallRoot, shell, mission.Name, out failure);
+				file = Es1SingleMission.ReadMission(InstallRoot, shell, mission.Name, out ownZone, out failure);
 				text = Es1SingleMission.ReadText(shell, mission.Name);
 			} else {
 				var bundle = ReadPlayable(mission, out failure);
 				file = bundle == null ? null : new Es1MissionFileTransformer().Parse(bundle.Msn);
 				text = bundle == null ? null : Text(bundle, shell.Language);
+				ownZone = bundle?.Es1Zone;
 			}
 
-			return file != null && Es1SingleMission.StartHeld(InstallRoot, shell, mission.Name, file, text, random, build, out failure) != null
+			return file != null && Es1SingleMission.StartHeld(InstallRoot, shell, mission.Name, file, ownZone, text, random, build, out failure) != null
 				? new Es1LoadedMission(mission.Name, WorldOf(file))
 				: null;
 		} catch (Exception ex) when (IsLoadFailure(ex)) {

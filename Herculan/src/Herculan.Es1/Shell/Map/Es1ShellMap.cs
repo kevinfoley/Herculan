@@ -821,7 +821,7 @@ public sealed class Es1ShellMap {
 			}
 		}
 
-		LoadZoneShapes(content, script.Header[0], script.Header[1], data.Build.TheaterCount);
+		LoadZoneShapes(installRoot, content, script.Header[0], script.Header[1], data.Build.TheaterCount);
 
 		// A waypoint group past the block, which retail copies from past its array, gives no path here, an engine guard.
 		short route = Squad?.WaypointGroupRef ?? -1;
@@ -833,18 +833,19 @@ public sealed class Es1ShellMap {
 	/// <c>ShellMap_LoadZoneShapes</c> (<c>0000c7e3</c>) (docs/es1/formats/zone-terrain.md#the-shells-load). Retail asserts
 	/// when the zone file does not open and indexes the names by an unchecked theater; here either is reported and loads no
 	/// objects, engine guards. The arena limit <see cref="Es1ShellMapBnd.ShapeArenaSize"/> is not modelled: the shapes
-	/// take what memory they need.
+	/// take what memory they need. A mission's own zone, this engine's (<see cref="Es1OwnZoneHandoff"/>), takes the file's place.
 	/// </summary>
+	/// <param name="installRoot">The install's root folder.</param>
 	/// <param name="content">The shell's volumes.</param>
 	/// <param name="theater">The header's word 0.</param>
 	/// <param name="zone">The header's word 1.</param>
 	/// <param name="theaterCount">How many of <see cref="TheaterNames"/> the build's table holds.</param>
-	private void LoadZoneShapes(GameContent content, short theater, short zone, int theaterCount) {
+	private void LoadZoneShapes(string installRoot, GameContent content, short theater, short zone, int theaterCount) {
 		if (zone < 0) {
 			return;
 		}
 
-		var file = content.Read("dat", $"ZONE{zone}.DAT") is { } zoneBytes ? new Es1ZoneDatTransformer().Parse(zoneBytes) : null;
+		var file = Es1OwnZoneHandoff.Read(installRoot, content, zone);
 		if (file == null || theater < 0 || theater >= theaterCount) {
 			Console.Error.WriteLine($"dat\\zone{zone} does not open or theater {theater} has no name (src\\shellmap.cpp line 0x565 asserts here): the map has no shapes.");
 			return;

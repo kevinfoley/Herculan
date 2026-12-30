@@ -9,7 +9,7 @@ using Herculan.Es1.Sim;
 namespace Herculan.Es1.Editor;
 
 /// <summary>
-/// ES1's saves: the open mission's <c>.MSN</c>, text and about file as loose files in the install (<see cref="Es1SavedMissions"/>). Its
+/// ES1's saves: the open mission's <c>.MSN</c>, text, about file and own zone as loose files in the install (<see cref="Es1SavedMissions"/>). Its
 /// check is <see cref="Es1MissionCheck"/>'s, worded as the "Problems" list words it (<see cref="Es1ProblemText"/>).
 /// A bundle takes the mission's text in every language it has.
 /// </summary>
@@ -45,6 +45,7 @@ internal sealed class Es1MissionSaving(string installRoot, GameContent shellCont
 	protected override IReadOnlyList<string> FilesOf(string name) => [
 		Relative(Es1SavedMissions.MissionPath(installRoot, name)),
 		.. Languages.Select(language => Relative(Es1SavedMissions.TextPath(installRoot, name, language))),
+		.. Current.Source.OwnZone != null ? [Relative(Es1SavedMissions.ZonePath(installRoot, name))] : Array.Empty<string>(),
 	];
 
 	// The languages the open mission has a text in.
@@ -60,7 +61,7 @@ internal sealed class Es1MissionSaving(string installRoot, GameContent shellCont
 	/// <inheritdoc/>
 	protected override IReadOnlyList<string> Write(string name) {
 		var texts = Languages.ToDictionary(language => language, TextBytes);
-		return Es1SavedMissions.Write(installRoot, name, MissionBytes(), texts, Current.About.About);
+		return Es1SavedMissions.Write(installRoot, name, MissionBytes(), texts, Current.About.About, Current.Source.OwnZone);
 	}
 
 	/// <inheritdoc/>
@@ -75,7 +76,8 @@ internal sealed class Es1MissionSaving(string installRoot, GameContent shellCont
 
 	/// <inheritdoc/>
 	protected override byte[] Bundle() =>
-		MissionBundle.Write(Current.Name, MissionBytes(), Languages.ToDictionary(Es1SavedMissions.TextExtension, TextBytes), Current.About.About, zone: null);
+		MissionBundle.Write(Current.Name, MissionBytes(), Languages.ToDictionary(Es1SavedMissions.TextExtension, TextBytes), Current.About.About, zone: null,
+			Current.Source.OwnZone);
 
 	private byte[] MissionBytes() => new Es1MissionFileTransformer().Write(Current.Source.Mission)
 		?? throw new InvalidOperationException("Couldn't write the mission file.");

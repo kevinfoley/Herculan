@@ -241,7 +241,7 @@ public sealed class Es1ShellMission {
 			return;
 		}
 
-		if (Es1SingleMission.ReadMission(_installRoot, _content, name, out string? error) is not { } file) {
+		if (Es1SingleMission.ReadMission(_installRoot, _content, name, out var ownZone, out string? error) is not { } file) {
 			Console.Error.WriteLine(error);
 			return;
 		}
@@ -256,7 +256,7 @@ public sealed class Es1ShellMission {
 		}
 
 		try {
-			Es1SingleMission.WriteDataFiles(_installRoot, result);
+			Es1SingleMission.WriteDataFiles(_installRoot, result, ownZone);
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 			Console.Error.WriteLine($"data\\{Es1MissionFiles.ScriptName} or data\\{Es1MissionFiles.MissionVarName} does not open for writing ({ex.Message}; mg.cpp line 0x4c5 or 0x505 asserts here).");
 		}

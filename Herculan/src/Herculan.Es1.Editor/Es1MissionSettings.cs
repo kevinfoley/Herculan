@@ -76,6 +76,11 @@ internal sealed class Es1SettingsEditor(Es1MissionDocument source, EditHistory h
 			foreach (var (word, value) in words) {
 				source.SetHeaderWord(word, value);
 			}
+
+			// Another zone takes the place of the mission's own.
+			if (source.OwnZone != null && words.Any(word => word.Word == Es1HeaderWords.Zone)) {
+				source.SetOwnZone(null);
+			}
 		});
 
 		if (scene) {

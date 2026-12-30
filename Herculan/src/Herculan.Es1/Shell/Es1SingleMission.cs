@@ -1,4 +1,5 @@
 using HercWorks.Core.Data.File.Dat.Shell;
+using HercWorks.Core.Data.File.Dat.Sim;
 using HercWorks.Core.Data.File.Msn.Es1;
 using HercWorks.Core.Io;
 using HercWorks.Core.Io.Transform.Common;
@@ -82,8 +83,8 @@ public static class Es1SingleMission {
 	/// <param name="error">The reason it failed, or null.</param>
 	public static Es1MissionLoadResult? Start(string installRoot, GameContent shell, string missionName,
 			Es1ShellRandom random, Install.Es1Build build, out string? error) =>
-		ReadMission(installRoot, shell, missionName, out error) is { } mission
-			? StartHeld(installRoot, shell, Path.GetFileNameWithoutExtension(missionName), mission, ReadText(shell, missionName), random, build, out error)
+		ReadMission(installRoot, shell, missionName, out var ownZone, out error) is { } mission
+			? StartHeld(installRoot, shell, Path.GetFileNameWithoutExtension(missionName), mission, ownZone, ReadText(shell, missionName), random, build, out error)
 			: null;
 
 	/// <summary>As <see cref="Start(string, GameContent, string, Es1ShellRandom, Install.Es1Build, out string?)"/>, for a mission already read, wherever it is kept.</summary>
@@ -91,12 +92,13 @@ public static class Es1SingleMission {
 	/// <param name="shell">The shell's content.</param>
 	/// <param name="missionName">The mission's name.</param>
 	/// <param name="mission">The mission.</param>
+	/// <param name="ownZone">Its own zone, or null for none.</param>
 	/// <param name="text">The bytes of its text file, or null for none.</param>
 	/// <param name="random">The shell's generator.</param>
 	/// <param name="build">The build the install runs.</param>
 	/// <param name="error">The reason it failed, or null.</param>
 	public static Es1MissionLoadResult? StartHeld(string installRoot, GameContent shell, string missionName, Es1MissionFile mission,
-			byte[]? text, Es1ShellRandom random, Install.Es1Build build, out string? error) {
+			Es1ZoneDat? ownZone, byte[]? text, Es1ShellRandom random, Install.Es1Build build, out string? error) {
 		string prefsPath = Es1MissionFiles.DataPath(installRoot, "prefs.cfg");
 		var missionParams = Es1MissionParams.FromPrefs(File.Exists(prefsPath) ? File.ReadAllBytes(prefsPath) : null);
 		IReadOnlyList<Es1HercResourceRecord>? resources = null;
@@ -110,7 +112,7 @@ public static class Es1SingleMission {
 		}
 
 		short battleSet = BattleSetOf(missionName, build);
-		var result = Load(installRoot, shell, MissionFileName(missionName), mission, missionParams, random, new Es1CareerRecord(build.IsExpansion),
+		var result = Load(installRoot, shell, MissionFileName(missionName), mission, ownZone, missionParams, random, new Es1CareerRecord(build.IsExpansion),
 			Es1ShellData.CareerFolders[battleSet], battleSet, resources, out error);
 		if (result != null) {
 			// A mission without an objectives list would show the one of the mission before it.
@@ -152,14 +154,14 @@ public static class Es1SingleMission {
 	public static Es1MissionLoadResult? Start(string installRoot, GameContent shell, string missionName,
 			Es1MissionParams missionParams, Es1ShellRandom random, Es1CareerRecord? record, string folder, short battleSet,
 			IReadOnlyList<Es1HercResourceRecord>? resources, out string? error) {
-		return ReadMission(installRoot, shell, missionName, out error) is { } mission
-			? Load(installRoot, shell, MissionFileName(missionName), mission, missionParams, random, record, folder, battleSet, resources, out error)
+		return ReadMission(installRoot, shell, missionName, out var ownZone, out error) is { } mission
+			? Load(installRoot, shell, MissionFileName(missionName), mission, ownZone, missionParams, random, record, folder, battleSet, resources, out error)
 			: null;
 	}
 
 	// The load of a mission already read, and the files it writes.
 	private static Es1MissionLoadResult? Load(string installRoot, GameContent shell, string fileName, Es1MissionFile mission,
-			Es1MissionParams missionParams, Es1ShellRandom random, Es1CareerRecord? record, string folder, short battleSet,
+			Es1ZoneDat? ownZone, Es1MissionParams missionParams, Es1ShellRandom random, Es1CareerRecord? record, string folder, short battleSet,
 			IReadOnlyList<Es1HercResourceRecord>? resources, out string? error) {
 		if (shell.Read(folder, InitHangarName) is not { } hangarBytes
 				|| new Es1HercListTransformer().Parse(hangarBytes) is not Es1HercList hangar) {
@@ -181,7 +183,7 @@ public static class Es1SingleMission {
 			return null;
 		}
 
-		Write(installRoot, folder, result);
+		Write(installRoot, folder, result, ownZone);
 		error = null;
 		return result;
 	}
@@ -192,15 +194,22 @@ public static class Es1SingleMission {
 
 	/// <summary>
 	/// <c>MsnGen_LoadMission</c>'s step 1, which both modes share: the mission name (with or without
-	/// <c>.MSN</c>) read from <c>msn\</c> and parsed; null with the reason in the error output when it is missing or
+	/// <c>.MSN</c>) read from <c>msn\</c> and parsed, and its own zone beside it, which is this engine's
+	/// (<see cref="Es1OwnZone"/>); null with the reason in the error output when the mission is missing or either
 	/// does not parse.
 	/// </summary>
 	/// <param name="installRoot">The install folder.</param>
 	/// <param name="shell">The shell's content.</param>
 	/// <param name="missionName">The mission's name.</param>
+	/// <param name="ownZone">The mission's own zone, or null for one played in an archive's.</param>
 	/// <param name="error">The reason it failed, or null.</param>
-	public static Es1MissionFile? ReadMission(string installRoot, GameContent shell, string missionName, out string? error) {
+	public static Es1MissionFile? ReadMission(string installRoot, GameContent shell, string missionName, out Es1ZoneDat? ownZone, out string? error) {
 		string fileName = MissionFileName(missionName);
+		ownZone = Es1SavedMissions.ReadZone(shell, Path.GetFileNameWithoutExtension(fileName), out error);
+		if (error != null) {
+			return null;
+		}
+
 		if (shell.Read(Es1MissionFiles.MissionFolder, fileName) is not { } missionBytes
 				|| new Es1MissionFileTransformer().Parse(missionBytes) is not Es1MissionFile mission) {
 			error = $"No ES1 mission {Es1MissionFiles.MissionFolder}\\{fileName} in {installRoot}.";
@@ -217,8 +226,9 @@ public static class Es1SingleMission {
 	/// <param name="installRoot">The install's root folder.</param>
 	/// <param name="folder">The second folder written to.</param>
 	/// <param name="result">The load whose files are written.</param>
-	public static void Write(string installRoot, string folder, Es1MissionLoadResult result) {
-		WriteDataFiles(installRoot, result);
+	/// <param name="ownZone">The mission's own zone, or null for none.</param>
+	public static void Write(string installRoot, string folder, Es1MissionLoadResult result, Es1ZoneDat? ownZone) {
+		WriteDataFiles(installRoot, result, ownZone);
 
 		// Step 9's step 5: Hangar_SaveFile (0002909c) through a FileRWStream. Retail asserts at severity 5 (mechman.cpp line
 		// 0x132) when the file does not open; here the exception reaches the caller as the other files' do.
@@ -233,14 +243,16 @@ public static class Es1SingleMission {
 
 	/// <summary>
 	/// The load's step 7 in either mode: <c>data\mission.var</c>, truncated, and <c>data\script.dat</c>, written over
-	/// (docs/es1/formats/script-dat.md#writing).
+	/// (docs/es1/formats/script-dat.md#writing); and the mission's own zone (<see cref="Es1OwnZoneHandoff"/>).
 	/// </summary>
 	/// <param name="installRoot">The install's root folder.</param>
 	/// <param name="result">The load whose files are written.</param>
-	public static void WriteDataFiles(string installRoot, Es1MissionLoadResult result) {
+	/// <param name="ownZone">The mission's own zone, or null for none, which removes an earlier load's.</param>
+	public static void WriteDataFiles(string installRoot, Es1MissionLoadResult result, Es1ZoneDat? ownZone) {
 		Directory.CreateDirectory(CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder));
 		File.WriteAllBytes(Es1MissionFiles.DataPath(installRoot, Es1MissionFiles.MissionVarName), result.MissionVarBytes());
 		WriteOver(Es1MissionFiles.DataPath(installRoot, Es1MissionFiles.ScriptName), new Es1ScriptDatTransformer().Write(result.Script)!);
+		Es1OwnZoneHandoff.Write(installRoot, result.Script.Header[Es1HeaderWords.Zone], ownZone);
 	}
 
 	/// <summary>

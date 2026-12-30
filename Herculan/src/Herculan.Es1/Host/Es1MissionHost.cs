@@ -249,7 +249,7 @@ public static class Es1MissionHost {
 			var scheme = views?.CockpitPalette is { } cockpit
 				? new Es1CockpitScheme(cockpit, world.LocalPlayer!.Type.Type, build.IsExpansion)
 				: (Es1CockpitScheme?)null;
-			scene = Es1ZoneScene.Load(content, theater, header[1], scheme, build.IsExpansion);
+			scene = Es1ZoneScene.Load(content, theater, header[1], scheme, build.IsExpansion, Es1OwnZoneHandoff.ReadOwn(installRoot, header[1]));
 			world.Globals.ZoneShapes = scene.ZoneShapes;
 			world.Globals.ImpactPalette.Load(scene.ImpactPalette);
 			// FlatObj_LoadResources loads the ground shapes that the impact effects lay. The world file's selector chooses the set.
