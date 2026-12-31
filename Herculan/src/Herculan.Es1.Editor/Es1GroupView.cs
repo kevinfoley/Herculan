@@ -10,6 +10,7 @@ internal sealed class Es1GroupView(MissionIndex index, SceneRules rules, PanelLi
 		PresentWhenView presentWhen, PresenceEditor presence, ActionEditor actions, PointSharers sharers, HeadingField heading,
 		FormationField formation, GroupSlotsView slots, GroupDeleter deleter, Es1OrdersView orders, Es1VariableWriteView writes)
 		: GroupView(index, rules, links, mover, team, presentWhen, presence, actions, sharers, heading, formation, slots, deleter) {
+	private readonly MissionIndex _index = index;
 	private readonly SceneRules _rules = rules;
 
 	/// <inheritdoc/>
@@ -27,8 +28,15 @@ internal sealed class Es1GroupView(MissionIndex index, SceneRules rules, PanelLi
 	protected override string NoLeg => "it has no route of two or more waypoints to face along";
 
 	/// <inheritdoc/>
-	/// <remarks>Its units keep the unset height, below the ground, at which the simulator draws nothing.</remarks>
-	protected override string NoStartNote => "The Editor shows it at the origin (0, 0). In play its units are not drawn: give it a position or a route.";
+	/// <remarks>
+	/// Its units keep the unset height, below the ground, at which the simulator draws nothing, in the loads where no variation
+	/// gives it a position or a route.
+	/// </remarks>
+	protected override string NoStartNote(PlannedGroup group) =>
+		_index.Layout.Entry(MissionSchema.GroupRow, group.Guid)?.Variations.Any(variation =>
+				variation.Words.Contains(Es1Group.PointRefWord) || variation.Words.Contains(Es1Group.RouteRefWord)) == true
+			? "The Editor shows it at the origin (0, 0). In play it starts where the changes listed above place it."
+			: "The Editor shows it at the origin (0, 0). In play its units are not drawn: give it a position or a route.";
 
 	/// <inheritdoc/>
 	/// <remarks>docs/es1/simulation/mission-groups.md#going-out-of-the-fight</remarks>

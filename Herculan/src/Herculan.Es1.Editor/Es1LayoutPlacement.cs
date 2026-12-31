@@ -38,10 +38,16 @@ internal sealed record Es1PlacementTables(Es1MechFormations Mechs, Es1FlyerForma
 /// <param name="MemberIndex">Its member slot in the group.</param>
 /// <param name="Squad">Whether it belongs to the squad.</param>
 /// <param name="Team">The team of its group.</param>
-/// <param name="Position">Where it stands, a HERC's ride height included.</param>
+/// <param name="Position">Where the simulator stands it, a HERC's ride height included; a Z below 0 for a unit nothing places.</param>
 /// <param name="Heading">The way it faces, as a binary angle.</param>
 internal sealed record Es1PlannedObject(ObjectKey Key, MapObject Fields, short Group, int MemberIndex, bool Squad, Team Team,
-	Vec3i Position, short Heading) : PlannedObject(Key, null, Group, MemberIndex, Squad);
+	Vec3i Position, short Heading) : PlannedObject(Key, null, Group, MemberIndex, Squad) {
+	/// <summary>
+	/// Where the editor shows it: its <see cref="Position"/>, or for a unit nothing places, its place in its group's formation about
+	/// the origin. That is the editor's own choice, since the simulator draws nothing below the ground.
+	/// </summary>
+	public Vec3i ShownAt { get; init; } = Position;
+}
 
 /// <summary>One row-16 group as placed.</summary>
 /// <param name="Guid">The group's row-16 GUID.</param>
@@ -200,21 +206,23 @@ internal static class Es1LayoutPlacement {
 
 			// A place with a Z below 0 counts as unset, whatever set it.
 			var at = before?.Position ?? (own is { } stood ? Raised(stood, ride) : Es1World.PositionSentinel);
-			if (at.Z < 0 && group.At is { } start) {
+			var shown = at;
+			if (at.Z < 0) {
 				var offset = group.MemberRow switch {
 					MissionSchema.MechRow => Es1Formation.OffsetOf(group.Fields.Formation, slot, tables.Mechs),
 					MissionSchema.FlyerRow => Es1FlyerGroups.OffsetOf(group.Fields.Formation, slot, tables.Flyers),
 					_ => Es1BaseGroups.OffsetOf(group.Fields.Formation, slot, tables.Structures),
 				};
-				at = Raised(start, ride);
-				at = offset is { } spread ? Es1Formation.RotateAndAddOffset(leader.Value, at, spread) : at;
+				shown = Raised(group.Point, ride);
+				shown = offset is { } spread ? Es1Formation.RotateAndAddOffset(leader.Value, shown, spread) : shown;
+				at = group.At != null ? shown : at;
 			}
 
-			if (group.MemberRow == MissionSchema.FlyerRow && at.Z == 0) {
-				at = new Vec3i(at.X, at.Y, Es1.Sim.Es1Flyer.DefaultAltitude);
+			if (group.MemberRow == MissionSchema.FlyerRow) {
+				(at, shown) = (Flown(at), Flown(shown));
 			}
 
-			placed[key] = new Es1PlannedObject(key, fields, group.Guid, slot, group.IsSquad, group.Team, at, facing);
+			placed[key] = new Es1PlannedObject(key, fields, group.Guid, slot, group.IsSquad, group.Team, at, facing) { ShownAt = shown };
 			if (!members.Contains(key)) {
 				members.Add(key);
 			}
@@ -224,6 +232,9 @@ internal static class Es1LayoutPlacement {
 	}
 
 	private static Vec3i Raised(Vec3i point, int by) => new(point.X, point.Y, point.Z + by);
+
+	// Where a flyer flies: a height of 0 stands for the default altitude.
+	private static Vec3i Flown(Vec3i at) => at.Z == 0 ? new Vec3i(at.X, at.Y, Es1.Sim.Es1Flyer.DefaultAltitude) : at;
 
 	// Row-7 GUID <guid>'s heading as a binary angle, or null when the layout has no such heading.
 	private static short? Heading(Es1MissionLayout layout, short guid) =>

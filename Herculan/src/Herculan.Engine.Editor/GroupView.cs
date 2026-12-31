@@ -75,7 +75,8 @@ public abstract class GroupView {
 	protected abstract string NoLeg { get; }
 
 	/// <summary>Where a group with neither a position nor a route is shown, and what it does in play.</summary>
-	protected virtual string NoStartNote => "The Editor shows it at the map's corner (0, 0); where it starts in play is not known.";
+	/// <param name="group">The group.</param>
+	protected virtual string NoStartNote(PlannedGroup group) => "The Editor shows it at the map's corner (0, 0); where it starts in play is not known.";
 
 	/// <summary>What a group's heading leaves unturned, or null for nothing.</summary>
 	/// <param name="group">The group.</param>
@@ -282,7 +283,7 @@ public abstract class GroupView {
 				break;
 			default:
 				EditorText.Wrapped("Starts at: (no position or route set)");
-				EditorText.Note(NoStartNote);
+				EditorText.Note(NoStartNote(group));
 				break;
 		}
 

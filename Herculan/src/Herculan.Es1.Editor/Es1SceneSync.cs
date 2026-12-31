@@ -5,7 +5,7 @@ namespace Herculan.Es1.Editor;
 
 /// <summary>
 /// The sync of ES1's scene: places the layout by <see cref="Es1LayoutPlacement"/> and builds each unit alone
-/// (<see cref="Es1Units"/>). A unit is drawn where it spawns: the ground is flat and no first move lifts a flyer
+/// (<see cref="Es1Units"/>). A unit is drawn where it spawns, or at <see cref="Es1PlannedObject.ShownAt"/> when nothing places it: the ground is flat and no first move lifts a flyer
 /// (docs/es1/simulation/flyers.md#the-move--flyer_movementtick-0001b084).
 /// </summary>
 /// <param name="source">The mission.</param>
@@ -37,6 +37,6 @@ internal sealed class Es1SceneSync(Es1MissionDocument source, Es1Units units, Es
 	protected override (Vec3i Position, int Heading) Settle(PlacedObject placed, PlannedObject planned, LayoutPlan plan) {
 		var record = (Es1PlannedObject)planned;
 		((Es1PlacedObject)placed).Join(record.Team);
-		return (record.Position, record.Heading);
+		return (record.ShownAt, record.Heading);
 	}
 }

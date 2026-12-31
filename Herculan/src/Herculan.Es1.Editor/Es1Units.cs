@@ -18,7 +18,7 @@ namespace Herculan.Es1.Editor;
 internal sealed class Es1Units(Es1UnitBuilder builder) {
 	private readonly Dictionary<string, PlacedShape?> _shapes = new();
 
-	/// <summary>A unit standing where its record is placed, or null for a type the install has nothing for.</summary>
+	/// <summary>A unit standing where its record is shown, or null for a type the install has nothing for.</summary>
 	/// <param name="planned">The record as placed.</param>
 	public Es1PlacedObject? Build(Es1PlannedObject planned) {
 		var (key, team, words) = (planned.Key, planned.Team, WordsOf(planned));
@@ -32,7 +32,7 @@ internal sealed class Es1Units(Es1UnitBuilder builder) {
 					structure.Shape is { } shape ? ShapeOf($"structure {shape.Key}", shape.Geometry) : null, structure),
 			_ => null,
 		};
-		placed?.Stand(planned.Position, planned.Heading);
+		placed?.Stand(planned.ShownAt, planned.Heading);
 		return placed;
 	}
 
