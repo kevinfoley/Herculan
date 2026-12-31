@@ -25,27 +25,6 @@ public static class Es2TweakSettingDefinitions {
 
 	#region COSMETIC
 	/// <summary>
-	/// Fix issues where HERC or weapon stats were displayed in the UI with incorrect
-	/// values in vanilla.
-	/// <para>CATEGORY: Cosmetic</para>
-	/// <para>Changes:</para>
-	/// <list type="bullet">
-	/// <item><description>Display each walker's top speed in VSHELL as the cockpit readout shows it, not
-	/// <c>herc_inf.dat</c>'s figure (Outlaw 100 kph, not 80) — see <see cref="Shell.ShellBuildScreen"/></description></item>
-	/// <item><description>Display correct hardpoints for Raptor II in VSHELL (5, not 4)</description></item>
-	/// <item><description>Display the L100's true range on the weapons screen and in the armory (330 m, not 320), and
-	/// the missiles' (320 m for every launcher and guidance kind) — see <see cref="Shell.ShellWeaponProse"/></description></item>
-	/// <item><description>Display every guidance kind's true warhead damage on the weapons screen (2000, not 2250 to
-	/// 3500) — see <see cref="Shell.ShellWeaponProse"/></description></item>
-	/// <item><description>Re-rate the weapons screen's Power Consumption and Recharge words so weapons with the same
-	/// cost and refill time read alike (PBW2 as PBW, ELF as ELF2, EMP2 as EMPC) — HERCULAN's ratings, see
-	/// <see cref="Shell.ShellWeaponProse"/></description></item>
-	/// </list>
-	///
-	/// </summary>
-	public static readonly TweakSettingDefinition<bool> ShowCorrectStats = new("tweak.show_correct_stats", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
-
-	/// <summary>
 	/// Show accurate movement speed on HUD. Retail shows an inaccurate reading when the
 	/// player's HERC is in walking stride. See <see cref="Sim.MechObject.GroundSpeedKph"/>.
 	/// </summary>
@@ -288,7 +267,7 @@ public static class Es2TweakSettingDefinitions {
 
 	/// <summary>Every Earthsiege 2 tweak setting, listed after the core's in the Tweaks menu.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
-		ShowCorrectStats, ShowAccurateSpeed, ShowTargetDistanceInMeters, FixNacelleImpactEffectPosition,
+		ShowAccurateSpeed, ShowTargetDistanceInMeters, FixNacelleImpactEffectPosition,
 		PreserveSoundPosition, CriticalDamageMessage, ShowSquadmateNumber, HddWeaponIconsOnTop, EverySquadmateReply, FixComputerMessagePreference,
 		FixDefendPositionOrder, FixWeaponDamageRecords,
 		ChargeBarPowerLevel, FlashThroughSecondHit, ShowAltitudeTape, DropPodSoundFromPod, FixRepairDiagramSides,

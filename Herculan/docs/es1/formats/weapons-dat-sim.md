@@ -93,15 +93,15 @@ Records 0 to 18 hold the base game's first six fields. The four new records foll
 | 21 | 4, a beam | 7 | 200 | 300 | 0 | 0 |
 | 22 | 2, a gun round | 9 | 3000 | 3000 | 1000 | 1000 |
 
-The first 17 templates keep the base game's ranges, minimum ranges and refire delays, and their projectile indices but for `GREN`'s, 35, the pods', 34, and `ECM`'s, 33, ES2's codes ([the expansion's load](#the-expansions-load)). The five new templates are:
+The first 17 templates keep the base game's ranges, minimum ranges, energy pairs and refire delays, and their projectile indices but for `GREN`'s, 35, the pods', 34, and `ECM`'s, 33, ES2's codes ([the expansion's load](#the-expansions-load)). The five new templates are:
 
-| Template | Range | Projectile |
-|---|---|---|
-| 17 | 0 | 0 |
-| 18 | 15000 | 21 |
-| 19 | 50000 | 19 |
-| 20 | 50000 | 20 |
-| 21 | 35000 | 22 |
+| Template | Range | Energy low, high | Refire | Projectile |
+|---|---|---|---|---|
+| 17 | 0 | 0, 0 | 0 | 0 |
+| 18 | 15000 | 400, 70 | 0 | 21 |
+| 19 | 50000 | 350, 10000 | 2000 | 19 |
+| 20 | 50000 | 300, 10000 | 1000 | 20 |
+| 21 | 35000 | 350, 10000 | 1000 | 22 |
 
 The gun rounds' flight is in [the expansion's gun rounds](../simulation/projectiles.md#the-expansions-gun-rounds).
 

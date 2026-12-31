@@ -583,7 +583,7 @@ public sealed class Es1ArmingMenu : Es1Menu {
 		render.DrawString(yellow, Line(data, (short)(lines.WeaponNames + weapon)), x, y);
 		y += 9;
 		short range = weapon is >= FirstRack and <= LastRack ? (short)(lines.MissileRangeLines + type) : (short)(lines.WeaponRangeLines + weapon);
-		render.DrawString(yellow, Line(data, range), x + (expansion ? 5 : 0), y);
+		render.DrawString(yellow, Es1WeaponStats.RangeText(data, weapon) ?? Line(data, range), x + (expansion ? 5 : 0), y);
 		if (Es1ArmingGlobals.LowMemory) {
 			DrawPicture(data, render, arming.LowMemPictures, weapon);
 		}
@@ -621,7 +621,8 @@ public sealed class Es1ArmingMenu : Es1Menu {
 		y = rect.Y0 + 6;
 		render.DrawString(yellow, Line(data, (short)(lines.MissileTypeNames + type)), x, y);
 		y += 9;
-		render.DrawString(yellow, Line(data, (short)(lines.MissileRangeLines + type)), x + (data.Build.IsExpansion ? 5 : 0), y);
+		render.DrawString(yellow, Es1WeaponStats.RangeText(data, FirstRack) ?? Line(data, (short)(lines.MissileRangeLines + type)),
+			x + (data.Build.IsExpansion ? 5 : 0), y);
 		if (Es1ArmingGlobals.LowMemory) {
 			DrawPicture(data, render, arming.LowMemPictures, (short)(type + FirstMissileScript(data)));
 		}

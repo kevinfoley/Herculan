@@ -6,7 +6,7 @@ general.ok      OK
 tweak.target_distance_meters.display_name      Zielentfernungsanzeige korrigieren
 tweak.target_distance_meters.description       Zeigt auf dem MFD im Bildschirm F5 TARGET die Zielentfernung in Metern über Grund an, so wie der Bildschirm F4 SCANNER sie misst, damit beide Bildschirme übereinstimmen. Ohne diese Option zeigt der Bildschirm, was Ihre Version des Spiels anzeigt: Version 1.0 zeigt die Entfernung in internen Spieleinheiten (1 Einheit = 6 mm), Version 1.10 in Metern. Beide Versionen beziehen den Höhenunterschied mit ein.
 tweak.show_correct_stats.display_name          Korrekte Werte anzeigen
-tweak.show_correct_stats.description           Korrigiert HERC- und Waffenwerte, die das Originalspiel in VSHELL falsch anzeigte, etwa die Höchstgeschwindigkeit jedes HERC und die Anzahl der Waffenaufhängungen des Raptor II.
+tweak.show_correct_stats.description           Korrigiert HERC- und Waffenwerte, die das Originalspiel außerhalb der Missionen falsch anzeigte. In Earthsiege 2: die Höchstgeschwindigkeit jedes HERC, die Anzahl der Waffenaufhängungen des Raptor II und mehrere Waffenwerte. In Metaltech: Earthsiege: die Waffenreichweiten im Bewaffnungsbildschirm, die dann den Einstellungen für die Waffenreichweiten folgen.
 tweak.show_accurate_speed.display_name         Genaue Geschwindigkeit anzeigen
 tweak.show_accurate_speed.description          Zeigt die tatsächliche Bewegungsgeschwindigkeit des HERC im HUD an. Das Originalspiel zeigt beim Gehen etwa das Doppelte der tatsächlichen Geschwindigkeit an. Der Wert beim Laufen bleibt unverändert.
 tweak.show_even_shield_balance.display_name    Schildverteilung runden

@@ -68,6 +68,39 @@ The entry leaves the shown weapon `Arming_ShownWeapon` (`00080d64`), the shown m
 
 ARMING calls the animation's slot `+0x24` with a weapon 0 to 16, −1 for the empty mount, or 14 + a missile type, only while `Shell_LowMemory` is clear ([the animation](#the-animation)).
 
+### The listed ranges and power
+
+**The ranges the panel gives are text, not the simulator's figures, and the two builds' texts disagree.** The base game's bear no relation to the simulator's: the autocannons' run 200, 350 and 500 m and the lasers' 100, 200 and 300 m, where each family shares one range. The expansion's are [the templates' ranges](../formats/weapons-dat-sim.md#retail-values) at 4 mm a world unit for every weapon but the grenade launcher, the jammer pod and the missiles, and the simulator counts a unit as 6 mm (`Hud_WorldUnitsToMetres`, `ES1DBSIM 0002e2a0`), so each is two thirds of the range the cockpit goes by. The missile types' lines are the same in both builds.
+
+| Weapon | Base game's text | Expansion's text | Template's range |
+|---|---|---|---|
+| 0, 1, 2, the autocannons | 200, 350, 500 m | 280 m | 420 m |
+| 3 `ELF`, 18 `ELF2` | 1500 m, — | 60 m | 90 m |
+| 4 `EMP` | 1000 m | 160 m | 240 m |
+| 5, the grenade launcher | 1000 m | 100 m | 210 m |
+| 6, 7, 8, the lasers | 100, 200, 300 m | 200 m | 300 m |
+| 12 `PBEAM` | 2000 m | 140 m | 210 m |
+| 13, the jammer pod | 20 km | 400 m | 0 |
+| 19 `EMP2` | — | 160 m | 300 m |
+| 20 `PBW2` | — | 200 m | 300 m |
+| 21 `PLAS` | — | 140 m | 210 m |
+| 9 to 11, the racks, by missile type | 1000, 1500, 1000, 1000 m | the same | 360 m |
+
+`EMP2`'s text repeats `EMP`'s 160 m, where its own template at 4 mm a unit gives 200. A beam reaches its template's range exactly ([firing](../simulation/projectiles.md#firing--bullet_fireburst-000088cc)). A gun round and a missile end when their lifetime does, which can fall short of the range or pass it ([the gun rounds' reach](../simulation/projectiles.md#the-reach), [the expansion's](../simulation/projectiles.md#the-expansions-gun-rounds), [the missiles' reach](../simulation/rockets.md#the-reach)). The special weapons 14 to 16 have an empty line in the expansion; in the base game they take `0xf8` to `0xfa`, the autocannons' 20 mm, 35 mm and 50 mm.
+
+**POWER: is not what a shot costs.** It is text too, the same in both builds for the weapons both have. The cost is what a shot takes off the weapon's capacitor ([firing](../simulation/weapon-mount-classes.md#firing)), from the template's cost, or for a charge-up weapon the whole charge, 960 at the power level a mission starts at:
+
+| Weapon | POWER: | Energy a shot |
+|---|---|---|
+| `LAS100`, `LAS200`, `LAS300` | 100, 200, 300 GW | 80, 100, 120 |
+| `PBEAM`, `EMP` | 1000 GW | 960 |
+| `PBW2` | 1400 GW | 960 |
+| `EMP2` | 1250 GW | 960, then what has charged since for its second volley |
+| `PLAS` | 2000 GW | 960, for which the pool pays 1920 |
+| `ELF`, `ELF2` | 1500, 1700 GW/sec | 70, with no refire delay |
+
+The figures sit closer to damage. The three lasers' armor damage at their cost is 47, 94 and 141, and `PBEAM`'s and `PBW2`'s projectile records hold 1000 and 1400 for both shield and armor ([the projectile records](../formats/weapons-dat-sim.md#retail-values), [the expansion's](../formats/weapons-dat-sim.md#the-expansions-copy)). They do not follow it across families: a `PBEAM` at full charge does 937, nearly seven times `LAS300`'s armor damage, for a little over three times its POWER:.
+
 ## The animation
 
 **Over the panel's middle a `.TTM` script shows the weapon, or the missile type.** The kind-17 control 1803 is an `MTAnimListBox` (vtable `0007f534`, `0x49` bytes; the class name is stored before the vtable), a slider control like [the list box](menu-controls.md#the-list-box) that shows one of the 18 scripts `Menu_OpenControlTtms` (`00037996`) opened for it, their handle bytes at `000a056c`: 0 to 13 the weapons' `w1800w*.ttm`, 14 to 17 the missile types' `w1800r0*.ttm`. It opens each with `Ttm_Open`(0, 0, the dword `0007fcdc`, name), playing and not looping, runs it once and hides it (mode 2) ([the scripts](../formats/ttm-scripts.md#choosing-a-page)). The dword `0007fcdc` holds the render context `00083bc8` that [drawing a screen](menus.md#drawing-a-screen) sets to the current menu's window rect, clip mode 1, origin (0, 0) and translation 0, so the scripts draw in the screen's coordinates, cut to ARMING's window once the screen is drawn (`w1800w00.ttm` draws its frames at (218, 74)); at the build it still holds the previous screen's rect.

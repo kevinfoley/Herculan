@@ -116,6 +116,13 @@ public static class TweakSettingDefinitions {
 
 	#region COSMETIC
 	/// <summary>
+	/// The shell shows HERC and weapon stats as they are in a mission, where retail's text misstates them. Each game
+	/// corrects its own: Earthsiege 2 the walkers' top speeds, the Raptor II's hardpoint count and its weapon texts,
+	/// Metaltech: Earthsiege the weapon ranges its arming screen gives.
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> ShowCorrectStats = new("tweak.show_correct_stats", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
+
+	/// <summary>
 	/// Round the shield balance readout to the nearest multiple of 20, so each press of <c>[</c> or <c>]</c> moves it by
 	/// exactly 20. Retail truncates, and a press is slightly less than 20 points, so a forward press from centre reads
 	/// 119/81. Each game's shield display reads it through <see cref="Content.ShieldBalanceReadout.Of(int)"/>.
@@ -164,7 +171,7 @@ public static class TweakSettingDefinitions {
 
 	/// <summary>Every core tweak setting, listed before a game's own in the Tweaks menu.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
-		RoundShieldBalance, VariableRefreshPacing, SmootherTurretMovement, FasterKeyboardAiming, MouseOutsideView,
+		ShowCorrectStats, RoundShieldBalance, VariableRefreshPacing, SmootherTurretMovement, FasterKeyboardAiming, MouseOutsideView,
 		PowerKeysKeepWeapon,
 	};
 }
