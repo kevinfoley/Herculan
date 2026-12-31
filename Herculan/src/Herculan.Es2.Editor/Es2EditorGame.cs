@@ -300,7 +300,8 @@ internal sealed class Es2EditorGame : EditorGame {
 			return;
 		}
 
-		Es2LimitsOverlay.Draw(mission.Source.Layout, display, ScaledImGui.Scaled(EditorPanels.OutlinerWidth));
+		LimitsOverlay.Draw(Es2MissionLimits.Of(mission.Source.Layout), display, ScaledImGui.Scaled(EditorPanels.OutlinerWidth),
+			mission.Source.Layout.HerculanOnly);
 		mission.Overlay.DrawLabels(input.Camera, _settings, mission.Selection);
 		mission.GroupOverlay.DrawLabels(input.Camera, _settings, mission.Selection);
 	}

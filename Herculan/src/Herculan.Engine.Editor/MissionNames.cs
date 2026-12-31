@@ -134,12 +134,12 @@ public abstract class MissionNames {
 
 	/// <summary>
 	/// A roster record by its <see cref="MemberName"/> and its group (<see cref="GroupBrief"/>); a squad
-	/// HERC by its <see cref="MemberName"/> alone; a record no group places by its type, saying it is never in the mission.
+	/// HERC by its <see cref="MemberName"/> alone; a record no group places by its type, saying it is in no group.
 	/// </summary>
 	/// <param name="key">The roster record.</param>
 	public RecordName Object(ObjectKey key) {
 		if (_index.Plan.Object(key) is not { } planned) {
-			return new RecordName($"{TypeName(key)}, in no group: never in the mission");
+			return new RecordName($"{TypeName(key)} in no group");
 		}
 
 		if (planned.Squad) {
@@ -149,6 +149,13 @@ public abstract class MissionNames {
 		var group = GroupBrief(planned.Group);
 		return new RecordName($"{MemberName(key)} in {group.Text}", group.Number);
 	}
+
+	/// <summary>A roster record as <see cref="Object"/> names it, but with its group by number alone.</summary>
+	/// <param name="key">The roster record.</param>
+	public string ObjectBrief(ObjectKey key) =>
+		_index.Plan.Object(key) is { Squad: false } planned && _index.Group(planned.Group) is { } group
+			? $"{MemberName(key)} in Group {group.Number}"
+			: Object(key).Full;
 
 	/// <summary>
 	/// The subject of an order, or of an objective: kind 0 a group (<see cref="Group"/>), 1 a herc, 2 a flyer and 3 a structure or ground

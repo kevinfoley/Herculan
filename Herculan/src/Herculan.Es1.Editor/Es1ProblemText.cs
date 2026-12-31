@@ -24,6 +24,39 @@ internal sealed class Es1ProblemText : MissionProblemText {
 	public static string Of(EditorFinding finding, Es1MissionNames names, MissionLayout layout, Func<int, string> weaponName, bool expansion) =>
 		new Es1ProblemText(names, layout, weaponName, expansion).Sentence(finding);
 
+	/// <summary>
+	/// A finding as the "Needs the Expansion Pack" list shows it, whose heading says what is the matter: the record, and what it
+	/// uses where its name does not say.
+	/// </summary>
+	/// <param name="finding">The finding, one of <see cref="Es1MissionCheck.NotForBaseGame"/>'s.</param>
+	/// <param name="names">The mission's names.</param>
+	/// <param name="layout">The layout.</param>
+	/// <param name="weaponName">Names a weapon by its id.</param>
+	public static string Need(EditorFinding finding, Es1MissionNames names, MissionLayout layout, Func<int, string> weaponName) {
+		var found = finding.Finding;
+		var key = new ObjectKey(found.Row, (short)found.Key);
+		string unit = found.Key == -1 ? "Random choice" : names.ObjectBrief(key);
+		switch (found.Kind) {
+			case MissionCheckKind.ExpansionTheater:
+				return $"Theater: {Es1MissionSettingsWindow.Theaters.ElementAtOrDefault(found.Value) ?? $"{found.Value}"}";
+			case MissionCheckKind.ExpansionZone:
+				return $"Zone: {found.Value}";
+			case MissionCheckKind.ExpansionType:
+				// A variation or random choice can give the unit another type than the one it is named by.
+				string type = names.TypeNamed(found.Row, found.Value);
+				return found.Key != -1 && names.TypeName(key) == type ? unit : $"{unit}: {type}";
+			case MissionCheckKind.ExpansionWeapon:
+				return $"{unit}: {weaponName(found.Value)}";
+			case MissionCheckKind.ExpansionArrival:
+				string trigger = RecordName.NumberIn(layout, found.Row, key.Guid) is { } number ? $"Trigger {number}" : "Trigger";
+				return $"{trigger}: arrival {Es1Arrivals.Kind((short)found.Value)}";
+			case MissionCheckKind.OverBaseMarkers:
+				return $"Map markers: {found.Value} (base game limit {Es1ObjectLimits.BaseMarkerCap})";
+			default:
+				return found.Message;
+		}
+	}
+
 	/// <inheritdoc/>
 	protected override int RosterCap(int row) => Es1UnitGroups.Cap(row);
 
@@ -64,9 +97,6 @@ internal sealed class Es1ProblemText : MissionProblemText {
 		MissionCheckKind.ExpansionWeapon => $"{who} carries a weapon that only the Expansion Pack has: {_weaponName(found.Value)}.",
 		MissionCheckKind.ExpansionArrival =>
 			$"{who} brings its groups in {Es1Arrivals.Kind((short)found.Value)}, which only the Expansion Pack does.",
-		MissionCheckKind.OverBaseMarkers =>
-			$"Over the base game's map marker limit ({Es1ObjectLimits.BaseMarkerCap}) by {found.Value - Es1ObjectLimits.BaseMarkerCap}, so the "
-			+ "mission can crash the vanilla base game: remove HERCs, flyers or structures, or waypoints from the squad's route.",
 		_ => null,
 	};
 

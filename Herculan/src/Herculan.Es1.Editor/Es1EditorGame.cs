@@ -6,6 +6,7 @@ using HercWorks.Vol;
 using Herculan.Engine.Content;
 using Herculan.Engine.Input;
 using Herculan.Engine.Install;
+using Herculan.Engine.Platform;
 using Herculan.Engine.Render;
 using Herculan.Engine.View;
 using Herculan.Es1.Host;
@@ -199,6 +200,8 @@ internal sealed class Es1EditorGame : EditorGame {
 			return;
 		}
 
+		LimitsOverlay.Draw(Es1MissionLimits.Of(mission.Source.Layout, _content.OffersExpansion), display,
+			ScaledImGui.Scaled(EditorPanels.OutlinerWidth));
 		mission.Overlay.DrawLabels(input.Camera, _settings, mission.Selection);
 		mission.GroupOverlay.DrawLabels(input.Camera, _settings, mission.Selection);
 	}

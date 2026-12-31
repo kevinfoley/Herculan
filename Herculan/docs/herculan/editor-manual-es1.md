@@ -194,6 +194,8 @@ A gun tower turns toward a HERC or flyer it is aware of at any distance, and cho
 
 ## Limits
 
+The bottom-left corner of the viewport shows how much the mission uses of its limits on HERCs, flyers, structures, positions, map markers and objects. A line over its limit is red. Conditional units always count here, but in vanilla they count only when they are loaded.
+
 A mission holds at most 100 HERCs, 50 flyers and 50 structures. Eight of the 100 HERC slots are reserved for the player's squad. The editor does not add a unit past its limit.
 
 There are also limits on triggers, trigger areas, positions, headings and the waypoints of one route. In vanilla, a mission over one of them crashes as it loads.

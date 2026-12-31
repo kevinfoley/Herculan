@@ -128,8 +128,8 @@ internal sealed class Es1EditorMission : OpenMission {
 		]);
 		_checkedForExpansion = content.OffersExpansion;
 		_problems = new ProblemSection(Index, Selection, () => EditorFinding.List(Check(), Index), Worded);
-		_needs = new ProblemSection(Index, Selection, () => EditorFinding.List(content.OffersExpansion ? Needs() : [], Index), Worded,
-			"Needs the Expansion Pack");
+		_needs = new ProblemSection(Index, Selection, () => EditorFinding.List(content.OffersExpansion ? NeedsOnce() : [], Index),
+			finding => Es1ProblemText.Need(finding, Names, Source.Layout, _content.Offers.WeaponName), "Needs the Expansion Pack");
 		Sync.Rebuilt += _problems.Recheck;
 		Sync.Rebuilt += _needs.Recheck;
 		Outliner = new MissionOutliner([
@@ -173,6 +173,9 @@ internal sealed class Es1EditorMission : OpenMission {
 
 	// What keeps the mission off the base game. Where the Expansion Pack's content is not offered, Check finds these as problems.
 	private List<MissionCheckFinding> Needs() => Es1MissionCheck.NotForBaseGame(Source.Layout, Source.Mission);
+
+	// The same for the list, which does not say which needs only some versions have, so that one in several versions is listed once.
+	private IEnumerable<MissionCheckFinding> NeedsOnce() => Needs().Select(need => need with { InSomeVersions = false });
 
 	/// <summary>Why the mission does not suit the base game, in a sentence, or null when it does.</summary>
 	public string? WhyNotBaseGame() => Needs() switch {

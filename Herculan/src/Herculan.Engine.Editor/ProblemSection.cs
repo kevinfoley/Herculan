@@ -47,7 +47,7 @@ public sealed record EditorFinding(MissionCheckFinding Finding, EditorSelection?
 /// <param name="index">The mission's index.</param>
 /// <param name="selection">What is selected.</param>
 /// <param name="check">Runs the game's mission check over the mission as it is.</param>
-/// <param name="text">A finding's sentence.</param>
+/// <param name="text">A finding's line in the list.</param>
 /// <param name="needs">
 /// The section's heading where its findings are no problems but what the mission needs. It is then left out when there are none, and
 /// closed by default. Null for "Problems".
