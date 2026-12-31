@@ -11,7 +11,8 @@ namespace Herculan.Engine.Editor;
 /// a herc's chassis with its mounts (<see cref="MachineFitView"/>,
 /// <see cref="MachineFitter"/>); a flyer's type over the flyers; a structure's or ground vehicle's within its
 /// kind (<see cref="Choices"/>), each under the name the Toolbox lists it by (<see cref="RosterTypeEditor"/>).
-/// Given the option being edited, it shows and edits that option.
+/// Given the option being edited, it shows and edits that option. Under each, what the type changes to in the loads where a
+/// variation sets it (<see cref="BaseFieldValues.Overrides"/>).
 /// </summary>
 public abstract class RosterFitView {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
@@ -21,13 +22,15 @@ public abstract class RosterFitView {
 	private readonly MachineFitView _fit;
 	private readonly RosterTypeEditor _types;
 	private readonly RandomTableEditor _tableEditor;
+	private readonly PresenceSentences _sentences;
 
 	public RosterFitView(MachineFitter fitter, RosterTypeEditor types, RandomTableEditor tableEditor,
-			LoadoutPresetView presets, HardpointHighlight highlight) {
+			LoadoutPresetView presets, HardpointHighlight highlight, PresenceSentences sentences) {
 		_fitter = fitter;
 		_fit = new MachineFitView(fitter, presets, highlight);
 		_types = types;
 		_tableEditor = tableEditor;
+		_sentences = sentences;
 	}
 
 	/// <summary>The note under a HERC's chassis choice.</summary>
@@ -71,6 +74,7 @@ public abstract class RosterFitView {
 			DrawType(row, guid, type => NameOf(placed, type), choices, _types.Type(row, guid, option), option);
 		}
 
+		DrawOverrides(row, guid, type => NameOf(placed, type));
 		ImGui.PopID();
 	}
 
@@ -92,6 +96,19 @@ public abstract class RosterFitView {
 		ImGui.EndDisabled();
 		EditorText.Reason(why);
 		Failure(_types.Failure);
+	}
+
+	// One sentence per other condition that states another type, from the records of the GUID under other conditions.
+	private void DrawOverrides(int row, short guid, Func<int, string> name) {
+		var source = _tableEditor.Source;
+		if (source.Layout.Entry(row, guid) == null) {
+			return;
+		}
+
+		string what = row == MissionSchema.MechRow ? "chassis" : "type";
+		foreach (var set in BaseFieldValues.Overrides(source, source.Schema.RosterType(row), guid)) {
+			EditorText.Wrapped($"Its {what} is {name(set.Value)} {_sentences.Occasion(PresenceSentences.RuleOf(source, set.Condition))}.");
+		}
 	}
 
 	private static void Failure(string? failure) {

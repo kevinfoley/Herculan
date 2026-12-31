@@ -16,7 +16,8 @@ internal sealed class Es2LoadoutView(RandomTableEditor editor, RandomTables tabl
 /// offers, and a structure's or ground vehicle's within its kind, each under the name the Toolbox lists it by.
 /// </summary>
 internal sealed class Es2RosterFitView(MachineFitter fitter, RosterTypeEditor types, RandomTableEditor tableEditor, Es2UnitCatalog catalog,
-		LoadoutPresetView presets, HardpointHighlight highlight) : RosterFitView(fitter, types, tableEditor, presets, highlight) {
+		LoadoutPresetView presets, HardpointHighlight highlight, PresenceSentences sentences)
+		: RosterFitView(fitter, types, tableEditor, presets, highlight, sentences) {
 	/// <inheritdoc/>
 	protected override IEnumerable<int> Choices(PlacedObject placed) => catalog.ChoicesFor(((Es2PlacedObject)placed).Placement.Kind, IsVehicle(placed));
 

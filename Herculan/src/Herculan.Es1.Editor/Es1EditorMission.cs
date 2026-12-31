@@ -104,7 +104,7 @@ internal sealed class Es1EditorMission : OpenMission {
 		var placed = new Es1ObjectView(Index, Rules, links, Mover, team, deleter, members, presentWhen, presence, tableView, actions,
 			new StartingConditionField(startingConditions, sentences), heading, rosterTypes,
 			new LoadoutView(tableEditor, randomTables, links,
-				new Es1RosterFitView(fitter, rosterTypes, tableEditor, catalog, Presets, Hardpoints), tableView),
+				new Es1RosterFitView(fitter, rosterTypes, tableEditor, catalog, Presets, Hardpoints, sentences), tableView),
 			new Es1RadarSettingField(radars, sentences), new Es1CruiseSpeedField(speeds, sentences), ordersView, writes);
 		var group = new Es1GroupView(Index, Rules, links, Mover, team, presentWhen, presence, actions, sharers, heading,
 			new FormationField(formations), new Es1GroupSlotsView(source, Index, links, deleter, catalog, rosterTypes, fitter, Placers), groupDeleter,

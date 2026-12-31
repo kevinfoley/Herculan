@@ -112,7 +112,7 @@ internal sealed class Es2EditorMission : OpenMission {
 		var catalog = new Es2UnitCatalog(content);
 		Properties = new PropertiesPanel(Selection, Es2SelectionViews.Build(sceneIndex, Rules, Selection, source, Mover, Sides, Deleter, Members,
 			new SquadMachinesView(Fitter, Squad, squad, Presets, Hardpoints),
-			new Es2RosterFitView(Fitter, Types, TableEditor, catalog, Presets, Hardpoints),
+			new Es2RosterFitView(Fitter, Types, TableEditor, catalog, Presets, Hardpoints, Es2CampaignVariableLabels.Sentences),
 			Routes, Placing, Areas, AreaPlacing, Orders, Objectives, Actions, Timers, Conditions, Presence, TableEditor,
 			StartingConditions, RadarSettings, CruiseSpeeds, Headings, randomTables, new TriggerMessages(content), Names, catalog, tables.Bases, Types, Fitter, Placer, Hercs, Flyers,
 			Pads, Formations, GroupDeleter, targetHandling));

@@ -11,7 +11,8 @@ namespace Herculan.Es1.Editor;
 
 /// <summary><see cref="RosterFitView"/> for ES1, over the types the Toolbox offers the object's team.</summary>
 internal sealed class Es1RosterFitView(MachineFitter fitter, RosterTypeEditor types, RandomTableEditor tableEditor, Es1UnitCatalog catalog,
-		LoadoutPresetView presets, HardpointHighlight highlight) : RosterFitView(fitter, types, tableEditor, presets, highlight) {
+		LoadoutPresetView presets, HardpointHighlight highlight, PresenceSentences sentences)
+		: RosterFitView(fitter, types, tableEditor, presets, highlight, sentences) {
 	/// <inheritdoc/>
 	protected override IEnumerable<int> Choices(PlacedObject placed) => catalog.Of(placed.Key.Row).Select(entry => entry.Type)
 		.Where(type => catalog.Offers(placed.Key.Row, type, placed.Team));
