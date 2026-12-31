@@ -46,6 +46,11 @@ public sealed class Es1MissionMenu : Es1Menu {
 				Context.Screens.AnmName = MissionAnm;
 				Context.Screens.AnmMode = 1;
 				message = message with { Target = MessageScreen };
+				// The expansion's (ES1XGO 0002a223) also clears Career_Loaded, so RESUME loads the career again.
+				if (Context.Data.Build.IsExpansion) {
+					mission.Roster.Loaded = false;
+				}
+
 				break;
 			case UpArrow:
 				// 0002b419: the list's slot +0x1c, then its value.

@@ -285,6 +285,14 @@ public sealed class Es1MissionGroup {
 	public bool AnyMemberScoredAKill() => Members.Any(entry => entry is IEs1SimObject { ScoredAKill: true });
 
 	/// <summary>
+	/// Whether verb 9's report of a target with no damage to speak of keeps the squad's own damage tier. Off, retail's: it
+	/// is never below tier 2, whose debriefings speak of heavy losses. The answer stays in the failure band.
+	/// <b>This engine's own</b>, from <see cref="Settings.Es1TweakSettingDefinitions.FixDebriefings"/>.
+	/// </summary>
+	public static bool ReportSquadUnhurt =>
+		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.FixDebriefings);
+
+	/// <summary>
 	/// <c>Group_StatusLineIndex</c> (<c>0000f0f0</c>): the group report's line for an order's verb, which
 	/// <c>Mission_WriteResults</c> writes as the mission's outcome
 	/// (docs/es1/simulation/mission-status.md#the-group-report--group_statuslineindex-0000f0f0). Verb 3 reads the first
@@ -354,7 +362,7 @@ public sealed class Es1MissionGroup {
 				short c = TargetCondition();
 				line = c == ConditionLost && tier == 0 ? 1
 					: c >= 2 ? Math.Max((int)tier, 1) + 1
-					: c == 1 && tier < 2 ? tier + 5
+					: (c == 1 || ReportSquadUnhurt) && tier < 2 ? tier + 5
 					: Math.Max((int)tier, 2) + 5;
 				break;
 			}

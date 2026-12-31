@@ -77,6 +77,12 @@ So on the main menu a click of a button runs the main menu's handler, slot `+8` 
 
 **In the expansion, letting the button go outside the window puts the pressed control back up; the base game leaves it drawn as pressed.** `ES1XGO`'s `ShellMouse_OnLeftRelease` (`0001c988`) differs in two places. The tracking branch also needs `DUIWindow_PressedIndex` not to be −1, where the base reads the control before the window's first. With no tracking and the point outside the window, a pressed control's state `+0x19` is set to 0 and its changed byte `+0x1f` to 1, and its slot `+0xc` is called, before `DUIWindow_PressedIndex` goes to −1.
 
+`ShellMouse_OnMove` (`0001c534`) has the same extra test on its tracking branch: with `DUIWindow_PressedIndex` −1 it does what an untracked move does.
+
+`DUIWindow_OnPress` (`0001b560`) clears `DUIWindow_Tracking` when it presses a control whose `+0x1b` is 2, the name box, where the base game's only sets the holding byte. The two tests on −1 can leave the byte set after a release, and the press of the name box then ends it.
+
+`DUIWindow_HandleNavKey` (`0001cb68`) returns on `Tab` in a window with no controls, where the base game's divides by the count, and `Enter` and back-tab do nothing with the focus at −1.
+
 ## Functions
 
 | ES1 | Address |

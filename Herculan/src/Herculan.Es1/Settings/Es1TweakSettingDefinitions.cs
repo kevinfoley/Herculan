@@ -249,6 +249,14 @@ public static class Es1TweakSettingDefinitions {
 	public static readonly TweakSettingDefinition<bool> ShowRecoveredTechnology = new("tweak.es1_show_recovered_technology", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
 
 	/// <summary>
+	/// The debriefing's text matches the damage to the squad: a failed attack on an untouched target no longer always
+	/// reports heavy losses, and a mission whose file has one debriefing more or less than its kind picks among shows the
+	/// one meant. See <see cref="Sim.Es1MissionGroup.ReportSquadUnhurt"/> and
+	/// <see cref="Shell.Menus.Es1DebriefingMenu.MatchedBlock"/>.
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> FixDebriefings = new("tweak.es1_fix_debriefings", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
+
+	/// <summary>
 	/// The shell's text boxes show every line of a text, where retail's can leave out the last.
 	/// <para>Defaults on, an exception to the retail-by-default rule, the user's choice. See
 	/// <see cref="Shell.MessageBox.Es1DialogBox.ShowEveryLine"/>.</para>
@@ -386,7 +394,7 @@ public static class Es1TweakSettingDefinitions {
 	/// <summary>Every Metaltech: Earthsiege tweak setting, listed after the core's in its file.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
 		PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, WorldRateSkyline, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
-		FixHitShakeGlitches, FixRhinoTopMount, FixDamageMarkParts, RefreshWeaponArt, FixExpansionMountCondition, OriginalCampaignEnding, ShowRecoveredTechnology, FixCutOffText, FixScrambleLights, FixArmingText, FixShieldsDownLine, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixFlyerTargets, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
+		FixHitShakeGlitches, FixRhinoTopMount, FixDamageMarkParts, RefreshWeaponArt, FixExpansionMountCondition, OriginalCampaignEnding, ShowRecoveredTechnology, FixDebriefings, FixCutOffText, FixScrambleLights, FixArmingText, FixShieldsDownLine, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixFlyerTargets, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
 		FixExpansionInternalDamage, FixMountParts, FixApocalypseMountSides,
 	};
 
@@ -403,18 +411,20 @@ public static class Es1TweakSettingDefinitions {
 
 	/// <summary>
 	/// The tweaks Metaltech: Earthsiege's Tweaks menu offers on the expansion, those its code reads: of the core's,
+	/// <see cref="TweakSettingDefinitions.ShowCorrectStats"/> (<see cref="Shell.Es1WeaponStats.RangeText"/>),
 	/// <see cref="TweakSettingDefinitions.RoundShieldBalance"/> (<see cref="EnergyShields.Es1ShieldDisplay.UpdateReadouts"/>),
 	/// <see cref="TweakSettingDefinitions.SmootherTurretMovement"/> (<see cref="Sim.Es1Turret.Rounding"/>),
 	/// <see cref="TweakSettingDefinitions.FasterKeyboardAiming"/> (<see cref="Input.Es1KeyboardAxes.Build"/>),
-	/// <see cref="TweakSettingDefinitions.MouseOutsideView"/> (<see cref="View.Es1MouseOrbit"/>) and
+	/// <see cref="TweakSettingDefinitions.MouseOutsideView"/> (<see cref="View.Es1MouseOrbit"/>),
+	/// <see cref="TweakSettingDefinitions.PowerKeysKeepWeapon"/> (<see cref="Sim.Es1WeaponMounts.HandleCommand"/>) and
 	/// <see cref="TweakSettingDefinitions.VariableRefreshPacing"/> (<see cref="Host.Es1SimulationRunner.NextStep"/>), then all of its own
 	/// (docs/herculan/planning.md#how-the-two-games-share-code).
 	/// </summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> Offered = new[] {
-		TweakSettingDefinitions.RoundShieldBalance, TweakSettingDefinitions.SmootherTurretMovement,
-		TweakSettingDefinitions.FasterKeyboardAiming, TweakSettingDefinitions.MouseOutsideView,
+		TweakSettingDefinitions.ShowCorrectStats, TweakSettingDefinitions.RoundShieldBalance, TweakSettingDefinitions.SmootherTurretMovement,
+		TweakSettingDefinitions.FasterKeyboardAiming, TweakSettingDefinitions.MouseOutsideView, TweakSettingDefinitions.PowerKeysKeepWeapon,
 		TweakSettingDefinitions.VariableRefreshPacing, PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, WorldRateSkyline, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
-		FixHitShakeGlitches, FixRhinoTopMount, FixDamageMarkParts, RefreshWeaponArt, FixExpansionMountCondition, OriginalCampaignEnding, ShowRecoveredTechnology, FixCutOffText, FixScrambleLights, FixArmingText, FixShieldsDownLine, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixFlyerTargets, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
+		FixHitShakeGlitches, FixRhinoTopMount, FixDamageMarkParts, RefreshWeaponArt, FixExpansionMountCondition, OriginalCampaignEnding, ShowRecoveredTechnology, FixDebriefings, FixCutOffText, FixScrambleLights, FixArmingText, FixShieldsDownLine, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixFlyerTargets, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
 		FixExpansionInternalDamage, FixMountParts, FixApocalypseMountSides,
 	};
 }

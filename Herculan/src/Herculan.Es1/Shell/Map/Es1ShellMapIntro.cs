@@ -9,6 +9,13 @@ namespace Herculan.Es1.Shell.Map;
 /// run.
 /// </summary>
 public sealed class Es1ShellMapIntro {
+	/// <summary>
+	/// Whether an expansion install's intro stalls on the squad view as the expansion's does when the nav path has one
+	/// waypoint (<c>ES1XGO 0000b390</c>, docs/es1/shell/map.md#the-intro). Off, this engine's choice: the intro then goes
+	/// on to the objective lines, as the base game's does.
+	/// </summary>
+	private static readonly bool ReproduceExpansionStall = false;
+
 	private (int X, int Y, int Z) _from, _to, _delta;
 	private int _legTicks;
 	private short _waypoint;
@@ -121,11 +128,13 @@ public sealed class Es1ShellMapIntro {
 					break;
 				}
 
-				map.IntroLine--;
+				map.IntroLine = unchecked((short)(map.IntroLine - 1));
 				_lineWait = true;
 				goto case 0x10;
 			case 0x10:
-				if (map.IntroLine >= lines.Count) {
+				// The expansion's also turns a line below 0 away, so line 0 lowered by state 5 is lowered again at every step until
+				// it wraps.
+				if (map.IntroLine >= lines.Count || (ReproduceExpansionStall && bnd.IsExpansion && map.IntroLine < 0)) {
 					map.IntroState = 5;
 					break;
 				}

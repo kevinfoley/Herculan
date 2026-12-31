@@ -6,7 +6,7 @@ general.ok      OK
 tweak.target_distance_meters.display_name      Fix target distance readout
 tweak.target_distance_meters.description       On the MFD's F5 TARGET screen, show the target's distance in meters measured along the ground, the same way the F4 SCANNER screen measures it, so the two screens agree. Without this tweak the screen shows what your version of the game shows: version 1.0 shows the distance in engine units (1 unit = 6 mm), and version 1.10 shows it in meters. Both versions include the difference in height.
 tweak.show_correct_stats.display_name          Show correct stats
-tweak.show_correct_stats.description           Fix HERC and weapon stats that vanilla displayed incorrectly in VSHELL, such as every HERC's top speed and the Raptor II's hardpoint count.
+tweak.show_correct_stats.description           Fix HERC and weapon stats that vanilla displayed incorrectly outside missions. In Earthsiege 2: every HERC's top speed, the Raptor II's hardpoint count and several weapon stats. In Metaltech: Earthsiege: the weapon ranges on the arming screen, which then follow the "Weapon ranges" settings.
 tweak.show_accurate_speed.display_name         Show accurate speed
 tweak.show_accurate_speed.description          Show the HERC's true movement speed on the HUD. Retail shows about twice the real speed while walking. Running readings are unchanged.
 tweak.show_even_shield_balance.display_name    Round shield balance readout
@@ -57,6 +57,8 @@ tweak.smoother_turret_movement.display_name   Smoother turret movement
 tweak.smoother_turret_movement.description     Smooth turret rotation when aiming with a joystick or other analog input. Retail rounds the rotation value, causing stutter at slow aiming speeds.
 tweak.mouse_external_view.display_name         Mouse-controlled outside view
 tweak.mouse_external_view.description          Swing the outside view [V] round your HERC by dragging with the left mouse button, while you keep control of the HERC and the cockpit keys keep working. Retail steers the camera with the joystick or arrow keys instead, and [Enter] switches them between the camera and the HERC.
+tweak.power_keys_keep_weapon.display_name      Power keys keep the weapon selected
+tweak.power_keys_keep_weapon.description       Raising the selected weapon's power level with [=] or keypad [+] keeps that weapon selected until it fires. In the original game a PBW, EMP, ELF or PLAS is not ready until it has charged to the new level, so the next ready weapon in the firing chain is selected and the next press raises that one instead.
 tweak.fix_defend_position_order.display_name  Fix DEFEND POSITION order
 tweak.fix_defend_position_order.description   A squadmate ordered to DEFEND POSITION on open ground guards that ground. In retail it can guard a unit named by an earlier order instead, because the Heads Down Display never clears its last order.
 tweak.fix_weapon_damage_records.display_name  Fix weapon damage
@@ -117,6 +119,8 @@ tweak.es1_original_campaign_ending.display_name  Original campaign ending
 tweak.es1_original_campaign_ending.description  With the expansion installed, winning the original campaign plays the original game's ending. The original expansion plays its own ending for both campaigns.
 tweak.es1_show_recovered_technology.display_name  Show recovered technology
 tweak.es1_show_recovered_technology.description  The debriefing's "New technology recovered" shows the name of a weapon you brought back before your career unlocked it. If there are several, it shows the last one. In the original game it always says "None".
+tweak.es1_fix_debriefings.display_name  Fix mismatched debriefings
+tweak.es1_fix_debriefings.description  Debriefings match the damage your squad took. In the original game some report heavy losses when you leave a mission with your squad unhurt, such as Battleset 2's C0_5A, C1_5A and C2_4A, and C1_5A can scold you for retreating after a costly victory.
 tweak.es1_fix_cut_off_text.display_name  Fix cut-off text
 tweak.es1_fix_cut_off_text.description  Briefings and debriefings always show their whole text. In the original game the last few words of some are missing.
 tweak.es1_fix_scramble_lights.display_name  Fix false scramble alarm

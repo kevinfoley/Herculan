@@ -321,8 +321,15 @@ public sealed class Es1WeaponMounts {
 			case PowerDownKey or PowerUpKey or KeypadPowerDownKey or KeypadPowerUpKey:
 				// A hole at the armed index, which retail calls through and the selection never rests on, is skipped, an
 				// engine guard.
-				if (ArmedIndex >= 0) {
-					Mounts[ArmedIndex]?.AdjustPowerLevel(code is PowerUpKey or KeypadPowerUpKey);
+				if (ArmedIndex >= 0 && Mounts[ArmedIndex] is { } powered) {
+					bool up = code is PowerUpKey or KeypadPowerUpKey;
+					powered.AdjustPowerLevel(up);
+
+					// This engine's own: held as a weapon armed by hand is, or AdvanceToReady steps off it on the next frame.
+					if (up && powered.LacksCharge && Engine.Settings.TweakSettings.Current.GetSettingValue(
+							Engine.Settings.TweakSettingDefinitions.PowerKeysKeepWeapon)) {
+						SingleFire = true;
+					}
 				}
 
 				return true;

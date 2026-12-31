@@ -135,9 +135,11 @@ public sealed class Es1MissionLoad {
 	private readonly short[] _flags = new short[FlagCount];
 	private readonly short[] _header = new short[Es1ScriptDat.HeaderLength];
 	private readonly Func<short, int> _roll;
+	private readonly bool _expansion;
 
-	private Es1MissionLoad(Func<short, int> roll) {
+	private Es1MissionLoad(Func<short, int> roll, bool expansion) {
 		_roll = roll;
+		_expansion = expansion;
 	}
 
 	/// <summary>
@@ -157,14 +159,14 @@ public sealed class Es1MissionLoad {
 	/// <c>Tech_Unlock</c> tests (<see cref="Es1EquipmentState.Unlock"/>); 0 for the base game's shell.</param>
 	/// <param name="resources">The expansion's <c>cfg\herc_res.dat</c> entries, which its squad build reads a chassis'
 	/// index and mount count from; null for the base game's shell, whose index is the chassis and whose mount counts are
-	/// <see cref="Es1HercRecord.MountCounts"/>.</param>
+	/// <see cref="Es1HercRecord.MountCounts"/>. Giving them also makes the load the expansion's.</param>
 	/// <exception cref="NotSupportedException">The mission is in the other layout, whose reader is Open; it sets a point's
 	/// sum flag, which no retail point does and the doc does not cover; or its squad has more than four members.</exception>
 	/// <exception cref="InvalidDataException">A squad member's ref names no mech record, or its type no chassis.</exception>
 	public static Es1MissionLoadResult Load(Es1MissionFile mission, Es1MissionParams missionParams, Es1HercList hangar,
 			Es1TechFile tech, Func<short, int> roll, Es1CareerRecord? record = null, short battleSet = 0,
 			IReadOnlyList<Es1HercResourceRecord>? resources = null) {
-		var load = Begin(mission, roll);
+		var load = Begin(mission, roll, expansion: resources != null);
 
 		// Step 4: the flags, mode 0's column. The draws are the load's first.
 		load._flags[1] = SingleMissionFlag1;
@@ -225,7 +227,7 @@ public sealed class Es1MissionLoad {
 	public static Es1MissionLoadResult LoadCareer(Es1MissionFile mission, IReadOnlyList<short> flags, short timeOfDay,
 			Es1CareerRecord record, Es1Hangar hangar, short playerNameWord, Func<short, int> roll, bool expansion = false,
 			byte difficulty = 0, short battleSet = 0) {
-		var load = Begin(mission, roll);
+		var load = Begin(mission, roll, expansion);
 
 		// Step 4: the flags, mode 1's column: kept as they are, flags 1 and 2 from the record.
 		for (int flag = 0; flag < FlagCount && flag < flags.Count; flag++) {
@@ -260,13 +262,14 @@ public sealed class Es1MissionLoad {
 	/// <summary>The load made for a mission, refused for a file in the other layout.</summary>
 	/// <param name="mission">The mission file.</param>
 	/// <param name="roll">The shell's random draw.</param>
-	private static Es1MissionLoad Begin(Es1MissionFile mission, Func<short, int> roll) {
+	/// <param name="expansion">Whether the shell is the expansion's.</param>
+	private static Es1MissionLoad Begin(Es1MissionFile mission, Func<short, int> roll, bool expansion) {
 		if (mission.HeaderWords != null) {
 			throw new NotSupportedException(
 				"The mission is in the other layout (docs/es1/formats/msn-mission-file.md#a-file-in-another-layout), which no reader is known for.");
 		}
 
-		return new Es1MissionLoad(roll);
+		return new Es1MissionLoad(roll, expansion);
 	}
 
 	/// <summary>Step 4's part both modes share: flag 3 TIME OF DAY, then flags 4, 5 and 6 each a draw below 12, the load's first.</summary>
@@ -532,8 +535,8 @@ public sealed class Es1MissionLoad {
 
 	/// <summary>
 	/// A GUID's index among a row's records with a GUID, the index <c>data\script.dat</c> gives it, or -1
-	/// for <c>-1</c> or none. It is how every ref resolves, and the slot a repeated GUID lands on in the six rows that
-	/// find it this way (docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats).
+	/// for <c>-1</c> or none. It is how every ref resolves, and in the base game's shell the slot a repeated GUID lands on
+	/// in the six rows that find it this way (docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats).
 	/// </summary>
 	/// <typeparam name="T">The record type.</typeparam>
 	/// <param name="row">The row's records.</param>
@@ -563,21 +566,40 @@ public sealed class Es1MissionLoad {
 
 	private static short Ref(IReadOnlyList<short[]> row, short guid) => Exported(row, record => record[0], guid);
 
-	/// <summary>The array slot of the first record with the GUID, or -1: where mechs, flyers and bases find an earlier one.</summary>
-	private static int OwnSlot(List<short[]> row, short guid) =>
-		guid == -1 ? -1 : row.FindIndex(record => record[0] == guid);
+	/// <summary>
+	/// The array slot of the first record with the GUID, or -1: where mechs, flyers and bases find an earlier one, and in the
+	/// expansion's shell every row.
+	/// </summary>
+	/// <typeparam name="T">The record type.</typeparam>
+	/// <param name="row">The row's records.</param>
+	/// <param name="guidOf">Reads a record's GUID.</param>
+	/// <param name="guid">The GUID to find.</param>
+	private static int OwnSlot<T>(List<T> row, Func<T, short> guidOf, short guid) =>
+		guid == -1 ? -1 : row.FindIndex(record => guidOf(record) == guid);
+
+	/// <summary>
+	/// The slot a repeated GUID lands on in the six rows other than mechs, flyers and bases, or -1 when no earlier record has
+	/// it: <see cref="Exported"/>'s index in the base game's shell, and the earlier record's own slot in the expansion's
+	/// (docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats).
+	/// </summary>
+	/// <typeparam name="T">The record type.</typeparam>
+	/// <param name="row">The row's records.</param>
+	/// <param name="guidOf">Reads a record's GUID.</param>
+	/// <param name="guid">The GUID to find.</param>
+	private int RepeatSlot<T>(List<T> row, Func<T, short> guidOf, short guid) =>
+		_expansion ? OwnSlot(row, guidOf, guid) : Exported(row, guidOf, guid);
 
 	/// <summary>
 	/// Adds a survivor, or when an earlier one has its GUID hands the slot to a callback. The slot is
-	/// <see cref="Exported"/>'s index for points, headings, waypoint groups, trigger areas, actions and groups, and the earlier
-	/// record's own slot for mechs, flyers and bases.
+	/// <see cref="RepeatSlot"/>'s for points, headings, trigger areas, actions and groups, and the earlier record's own slot
+	/// for mechs, flyers and bases.
 	/// </summary>
 	/// <param name="row">The row's survivors.</param>
 	/// <param name="record">The record to add.</param>
-	/// <param name="exportedSlot">Whether the slot is <see cref="Exported"/>'s index rather than the earlier record's own.</param>
+	/// <param name="sharedRule">Whether the slot is <see cref="RepeatSlot"/>'s rather than the earlier record's own.</param>
 	/// <param name="repeat">Called with the earlier record and the new one when the GUID repeats.</param>
-	private static void AddOrRepeat(List<short[]> row, short[] record, bool exportedSlot, Action<short[], short[]> repeat) {
-		int slot = exportedSlot ? Ref(row, record[0]) : OwnSlot(row, record[0]);
+	private void AddOrRepeat(List<short[]> row, short[] record, bool sharedRule, Action<short[], short[]> repeat) {
+		int slot = sharedRule ? RepeatSlot(row, r => r[0], record[0]) : OwnSlot(row, r => r[0], record[0]);
 		if (slot == -1) {
 			row.Add(record);
 		} else {
@@ -622,7 +644,7 @@ public sealed class Es1MissionLoad {
 				Copy(_points[source], record, 5, 6);
 			}
 
-			AddOrRepeat(_points, record, exportedSlot: true, Replace);
+			AddOrRepeat(_points, record, sharedRule: true, Replace);
 		}
 	}
 
@@ -638,7 +660,7 @@ public sealed class Es1MissionLoad {
 				record[4] = _headings[source][4];
 			}
 
-			AddOrRepeat(_headings, record, exportedSlot: true, Replace);
+			AddOrRepeat(_headings, record, sharedRule: true, Replace);
 		}
 	}
 
@@ -656,7 +678,7 @@ public sealed class Es1MissionLoad {
 				group.Points.AddRange(_waypointGroups[source].Points);
 			}
 
-			int slot = Exported(_waypointGroups, r => r.Words[0], group.Words[0]);
+			int slot = RepeatSlot(_waypointGroups, r => r.Words[0], group.Words[0]);
 			if (slot == -1) {
 				_waypointGroups.Add(group);
 			} else {
@@ -678,7 +700,7 @@ public sealed class Es1MissionLoad {
 				record[5] = Ref(_points, record[5]);
 			}
 
-			AddOrRepeat(_areas, record, exportedSlot: true, Replace);
+			AddOrRepeat(_areas, record, sharedRule: true, Replace);
 		}
 	}
 
@@ -694,7 +716,7 @@ public sealed class Es1MissionLoad {
 				record[slot] = Ref(_areas, record[slot]);
 			}
 
-			AddOrRepeat(_actions, record, exportedSlot: true, (source, target) => Overlay(source, target, 3, 12, -1));
+			AddOrRepeat(_actions, record, sharedRule: true, (source, target) => Overlay(source, target, 3, 12, -1));
 		}
 	}
 
@@ -723,7 +745,7 @@ public sealed class Es1MissionLoad {
 				Copy(_mechs[source], record, 4, 49);
 			}
 
-			AddOrRepeat(_mechs, record, exportedSlot: false, (source, target) => {
+			AddOrRepeat(_mechs, record, sharedRule: false, (source, target) => {
 				Overlay(source, target, 4, 20, 0);
 				Overlay(source, target, 24, 15, -1);
 				Overlay(source, target, 39, 10, 5);
@@ -752,7 +774,7 @@ public sealed class Es1MissionLoad {
 				Copy(_flyers[source], record, 4, 28);
 			}
 
-			AddOrRepeat(_flyers, record, exportedSlot: false, (source, target) => {
+			AddOrRepeat(_flyers, record, sharedRule: false, (source, target) => {
 				Overlay(source, target, 4, 20, 0);
 				Overlay(source, target, 24, 7, -1);
 				Overlay(source, target, 31, 1, 100);
@@ -778,7 +800,7 @@ public sealed class Es1MissionLoad {
 				Copy(_bases[source], record, 4, 8);
 			}
 
-			AddOrRepeat(_bases, record, exportedSlot: false, (source, target) => {
+			AddOrRepeat(_bases, record, sharedRule: false, (source, target) => {
 				Overlay(source, target, 4, 7, -1);
 				Overlay(source, target, 11, 1, 100);
 			});
@@ -825,7 +847,7 @@ public sealed class Es1MissionLoad {
 			};
 			record[40] = Ref(_actions, record[40]);
 
-			AddOrRepeat(_groups, record, exportedSlot: true, (source, target) => {
+			AddOrRepeat(_groups, record, sharedRule: true, (source, target) => {
 				Overlay(source, target, 3, 20, 0);
 				Overlay(source, target, 23, 21, -1);
 			});

@@ -433,6 +433,13 @@ public sealed class Es1WeaponMount {
 	}
 
 	/// <summary>
+	/// <b>This engine's own:</b> whether an energy or ELF mount cannot fire for want of the charge <see cref="CanFire"/>
+	/// asks for.
+	/// </summary>
+	public bool LacksCharge => !Destroyed && !CanFire() && (Kind == Es1MountKind.Elf || (Kind == Es1MountKind.Energy
+		&& (Template.EnergyThresholdLow < Template.ShotCost ? Math.Max(Template.EnergyThresholdLow, ChargeTarget) : Template.ShotCost) > (short)Capacitor));
+
+	/// <summary>
 	/// Slot <c>+0x34</c>, the trigger (docs/es1/simulation/weapon-mount-classes.md#triggers), on the input's trigger byte
 	/// <c>+0x15</c>: an energy or ammunition mount's <c>WeaponMount_TriggerHeld</c> (<c>0000c768</c>), the byte itself;
 	/// the ELF's <c>ElfMount_TriggerHeld</c> (<c>0000acb4</c>) and the grenade launcher's <c>GrenadeMount_TriggerHeld</c>

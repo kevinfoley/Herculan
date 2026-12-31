@@ -167,7 +167,9 @@ public sealed class Es1ShellDialog {
 	/// <param name="tag">The block's tag.</param>
 	/// <param name="path">The path, its folder before the backslash, as <c>Mission_SetTextPath</c> builds it.</param>
 	/// <param name="flag"><c>MissionVar_ReadFlag</c> (<c>0003628d</c>), which a choice's text is picked by.</param>
-	public IEnumerable<Es1ShellWait> LoadConditional(short ordinal, string tag, string path, Func<short, short> flag) {
+	/// <param name="match">This engine's own: given the ordinal and the count of the tag's blocks, the ordinal to read instead; null for retail's.</param>
+	public IEnumerable<Es1ShellWait> LoadConditional(short ordinal, string tag, string path, Func<short, short> flag,
+			Func<short, int, short>? match = null) {
 		foreach (var wait in DeleteBox()) {
 			yield return wait;
 		}
@@ -193,6 +195,10 @@ public sealed class Es1ShellDialog {
 		}
 
 		if (text != null) {
+			if (match != null) {
+				ordinal = match(ordinal, text.Blocks.Count(b => b.Tag == tag));
+			}
+
 			Box = new Es1ConditionalDialogBox(this, text, ordinal, tag, flag);
 		}
 	}

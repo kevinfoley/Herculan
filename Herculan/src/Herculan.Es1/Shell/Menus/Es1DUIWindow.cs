@@ -414,7 +414,11 @@ public class Es1DUIWindow {
 	/// <param name="globals">The menus' globals.</param>
 	/// <param name="x">The point's x, on the screen.</param>
 	/// <param name="y">The point's y, on the screen.</param>
-	public void OnPress(Es1MenuGlobals globals, int x, int y) {
+	/// <param name="isExpansion">
+	/// Whether the expansion's shell runs, whose press of a held control (<c>ES1XGO 0001b65d</c>) also ends the tracking
+	/// (docs/es1/shell/menu-input.md#the-expansions-release).
+	/// </param>
+	public void OnPress(Es1MenuGlobals globals, int x, int y, bool isExpansion) {
 		x -= Rect.X0;
 		y -= Rect.Y0;
 		LetGoOfHeld(globals);
@@ -430,6 +434,9 @@ public class Es1DUIWindow {
 				control.SetTrackPoint(x, y);
 				globals.HeldIndex = globals.PressedIndex;
 				globals.Holding = true;
+				if (isExpansion) {
+					globals.Tracking = false;
+				}
 			}
 
 			control.Invalidate();

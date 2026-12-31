@@ -6,7 +6,7 @@ general.ok      OK
 tweak.target_distance_meters.display_name      Zielentfernungsanzeige korrigieren
 tweak.target_distance_meters.description       Zeigt auf dem MFD im Bildschirm F5 TARGET die Zielentfernung in Metern über Grund an, so wie der Bildschirm F4 SCANNER sie misst, damit beide Bildschirme übereinstimmen. Ohne diese Option zeigt der Bildschirm, was Ihre Version des Spiels anzeigt: Version 1.0 zeigt die Entfernung in internen Spieleinheiten (1 Einheit = 6 mm), Version 1.10 in Metern. Beide Versionen beziehen den Höhenunterschied mit ein.
 tweak.show_correct_stats.display_name          Korrekte Werte anzeigen
-tweak.show_correct_stats.description           Korrigiert HERC- und Waffenwerte, die das Originalspiel in VSHELL falsch anzeigte, etwa die Höchstgeschwindigkeit jedes HERC und die Anzahl der Waffenaufhängungen des Raptor II.
+tweak.show_correct_stats.description           Korrigiert HERC- und Waffenwerte, die das Originalspiel außerhalb der Missionen falsch anzeigte. In Earthsiege 2: die Höchstgeschwindigkeit jedes HERC, die Anzahl der Waffenaufhängungen des Raptor II und mehrere Waffenwerte. In Metaltech: Earthsiege: die Waffenreichweiten im Bewaffnungsbildschirm, die dann den Einstellungen für die Waffenreichweiten folgen.
 tweak.show_accurate_speed.display_name         Genaue Geschwindigkeit anzeigen
 tweak.show_accurate_speed.description          Zeigt die tatsächliche Bewegungsgeschwindigkeit des HERC im HUD an. Das Originalspiel zeigt beim Gehen etwa das Doppelte der tatsächlichen Geschwindigkeit an. Der Wert beim Laufen bleibt unverändert.
 tweak.show_even_shield_balance.display_name    Schildverteilung runden
@@ -57,6 +57,8 @@ tweak.smoother_turret_movement.display_name   Flüssigere Geschützturmbewegung
 tweak.smoother_turret_movement.description     Glättet die Drehung des Geschützturms beim Zielen mit Joystick oder einem anderen analogen Eingabegerät. Das Originalspiel rundet den Drehwert, was bei langsamen Zielbewegungen zu Ruckeln führt.
 tweak.mouse_external_view.display_name         Außenansicht per Maus
 tweak.mouse_external_view.description          Schwenken Sie die Außenansicht [V] um Ihren HERC, indem Sie mit gedrückter linker Maustaste ziehen, während Sie die Kontrolle über den HERC behalten und die Cockpittasten weiter funktionieren. Das Originalspiel steuert die Kamera stattdessen mit Joystick oder Pfeiltasten, und [Eingabe] schaltet diese zwischen Kamera und HERC um.
+tweak.power_keys_keep_weapon.display_name      Energietasten behalten die Waffe bei
+tweak.power_keys_keep_weapon.description       Wenn Sie die Energiestufe der gewählten Waffe mit [=] oder [+] auf dem Ziffernblock erhöhen, bleibt diese Waffe gewählt, bis sie feuert. Im Originalspiel sind PBW, EMP, ELF und PLAS erst wieder bereit, wenn sie auf die neue Stufe geladen sind. Deshalb wird die nächste bereite Waffe der Feuerkette gewählt, und der nächste Tastendruck erhöht deren Stufe.
 tweak.fix_defend_position_order.display_name  Befehl DEFEND POSITION korrigieren
 tweak.fix_defend_position_order.description   Ein Staffelkamerad mit dem Befehl DEFEND POSITION auf offenem Gelände bewacht dieses Gelände. Im Originalspiel kann er stattdessen eine Einheit bewachen, die ein früherer Befehl benannt hat, weil das Heads Down Display seinen letzten Befehl nie löscht.
 tweak.fix_weapon_damage_records.display_name  Waffenschaden korrigieren
@@ -115,6 +117,8 @@ tweak.es1_original_campaign_ending.display_name  Ende der Originalkampagne
 tweak.es1_original_campaign_ending.description  Bei installierter Erweiterung wird nach dem Sieg in der Originalkampagne das Ende des Originalspiels gezeigt. Die Originalerweiterung zeigt für beide Kampagnen ihr eigenes Ende.
 tweak.es1_show_recovered_technology.display_name  Erbeutete Technologie anzeigen
 tweak.es1_show_recovered_technology.description  Die Nachbesprechung zeigt als neue Technologie den Namen einer Waffe, die du erbeutet hast, bevor sie in deiner Karriere freigeschaltet wurde. Bei mehreren wird die letzte angezeigt. Im Originalspiel steht dort immer, dass es keine gibt.
+tweak.es1_fix_debriefings.display_name  Unpassende Nachbesprechungen beheben
+tweak.es1_fix_debriefings.description  Nachbesprechungen passen zum Schaden deiner Staffel. Im Originalspiel melden manche schwere Verluste, wenn du einen Einsatz mit unversehrter Staffel verlässt, etwa C0_5A, C1_5A und C2_4A von Battleset 2, und C1_5A kann dir nach einem teuren Sieg einen Rückzug vorwerfen.
 tweak.es1_fix_cut_off_text.display_name  Abgeschnittenen Text beheben
 tweak.es1_fix_cut_off_text.description  Einsatz- und Nachbesprechungen zeigen immer ihren ganzen Text. Im Originalspiel fehlen bei manchen die letzten Wörter.
 tweak.es1_fix_scramble_lights.display_name  Falschen Alarmstart-Alarm beheben

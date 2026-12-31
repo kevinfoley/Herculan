@@ -283,6 +283,11 @@ public sealed class Es1MainMenu : Es1Menu {
 				mission.Prepare(screens);
 				screens.AnmName = MissionAnm;
 				screens.AnmMode = 1;
+				// The expansion's (ES1XGO 0002971f) also clears Career_Loaded, so RESUME loads the career again.
+				if (Context.Data.Build.IsExpansion) {
+					mission.Roster.Loaded = false;
+				}
+
 				break;
 			case Resume:
 				// 0002a773.

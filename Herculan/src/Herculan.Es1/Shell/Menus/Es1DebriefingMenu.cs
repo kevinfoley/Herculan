@@ -46,9 +46,30 @@ public sealed class Es1DebriefingMenu : Es1Menu {
 	/// </summary>
 	public IEnumerable<Es1ShellWait> Load() {
 		var mission = Context.Mission;
-		foreach (var wait in _dialog.LoadConditional(mission.Outcome, Es1MissionText.DebriefingTag, mission.TextPath, mission.ReadFlag)) {
+		bool matched = Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.FixDebriefings);
+		foreach (var wait in _dialog.LoadConditional(mission.Outcome, Es1MissionText.DebriefingTag, mission.TextPath, mission.ReadFlag,
+				matched ? (ordinal, blocks) => MatchedBlock(ordinal, blocks, mission.RestoredMissionKind) : null)) {
 			yield return wait;
 		}
+	}
+
+	/// <summary>
+	/// The block written for an outcome where the file has the other kinds' count of blocks. Kinds 0, 1, 2 and 6 report a
+	/// clean success, then success and failure by the squad's four damage tiers, nine in all; the rest have eight, with no
+	/// block of its own for the clean success (docs/es1/shell/debriefing.md#which-text). Retail reads the block of the
+	/// outcome's ordinal whatever the count, so in such a file it shows a neighbor's. <b>This engine's own</b>, under
+	/// <see cref="Settings.Es1TweakSettingDefinitions.FixDebriefings"/>.
+	/// </summary>
+	/// <param name="ordinal">The outcome's ordinal.</param>
+	/// <param name="blocks">The file's count of <c>DEB:</c> blocks.</param>
+	/// <param name="kind">The mission's kind, its header word 3.</param>
+	internal static short MatchedBlock(short ordinal, int blocks, short kind) {
+		bool nineOutcomes = kind is 0 or 1 or 2 or 6;
+		return (nineOutcomes, blocks) switch {
+			(true, 8) when ordinal > 0 => (short)(ordinal - 1),
+			(false, 9) when ordinal > 3 => (short)(ordinal + 1),
+			_ => ordinal,
+		};
 	}
 
 	/// <summary>

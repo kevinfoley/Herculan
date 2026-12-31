@@ -118,7 +118,17 @@ Track 0 of each of the 19 songs lists no device and goes to slot 0. Of the other
 - a setup whose device answers `0xa000` drops every track listing `0xa002` alone, so `DESERT` plays nothing and `RUBBLE`, `VOLCANO`, `WIN2` and `LOSING` play only their `0xa005` tracks;
 - the MT-32 setup plays only the `0xa005` tracks.
 
+## The expansion's shell
+
+Three song functions of the expansion's shell differ from both the base game's and the expansion simulator's:
+
+- **`HmiMidi_SongTick`** (`ES1XGO 00065d41`): when a track ends with the song's playing count at 2 and track 0 still playing, track 0 is dropped too (`00066113`–`00066145`), so the song ends. In every `.HMP` of the expansion's `VOL` and `SSET` folders found by its `HMIMIDIP` signature, track 0 is one end of track at delta 0, so it has ended by then.
+- **`MidiSound_SetVolume`** (`ES1XGO 0003f734`) skips `HmiMidi_SetMasterVolume` for a volume of 0 or more on device `0xa008`, the AWE 32.
+- **`HmiMidi_InitSong`** (`ES1XGO 00059065`): device `0xa00a`, the Gravis UltraSound, also answers a `0xa000` track (`00059468`).
+
 ## Open
+
+- **Unported:** the three differences of [the expansion's shell](#the-expansions-shell). Its song end is the base game's for the songs above, and this engine opens neither device.
 
 - **Open:** the channel-stealing mode of `HmiMidi_SendEvent` and `HmiMidi_SilenceSong`, which both programs turn off.
 - **Open:** the driver entry's `+0x1e` function, which for the two devices in the program is a copy of the six bytes after their tables, and the Gravis UltraSound driver's timer function, which `HmiMidi_InitDriver` asks the image for and registers at 120 a second.
