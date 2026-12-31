@@ -818,6 +818,96 @@
       }
     },
     {
+      "address": "00002e4c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ClassItem_Skip",
+      "description": "The same statements as ES1GO's ClassItem_Skip (00000919) in different code.",
+      "source": "ES1XGO decompile at 00002e4c, against ES1GO's at 00000919",
+      "verified": {
+        "bytes": "00002e4c+64",
+        "sha1": "e23e2284977f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000030b4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ClassItem_DebugPrintType",
+      "description": "The same statements as ES1GO's ClassItem_DebugPrintType (00000b5c) in different code.",
+      "source": "ES1XGO decompile at 000030b4, against ES1GO's at 00000b5c",
+      "verified": {
+        "bytes": "000030b4+130",
+        "sha1": "9e0053d0e96d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000338c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ClassItem_SkipToEnd",
+      "description": "The same statements as ES1GO's ClassItem_SkipToEnd (00000ea8) in different code.",
+      "source": "ES1XGO decompile at 0000338c, against ES1GO's at 00000ea8",
+      "verified": {
+        "bytes": "0000338c+88",
+        "sha1": "f06fe170c953",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000033e4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Memory_Ctor",
+      "description": "The same statements as ES1GO's Memory_Ctor (00000ef4) in different code.",
+      "source": "ES1XGO decompile at 000033e4, against ES1GO's at 00000ef4",
+      "verified": {
+        "bytes": "000033e4+62",
+        "sha1": "61fba85aba3c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00003424",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Memory_Init",
+      "description": "The same statements as ES1GO's Memory_Init (00000f45) in different code.",
+      "source": "Herculan/docs/es1/simulation/memory.md#the-two-programs; ES1GO decompile at 00000f45",
+      "verified": {
+        "bytes": "00003424+62",
+        "sha1": "118bdda2c5a4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000034d0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Memory_CheckOverrun",
+      "description": "The same statements as ES1GO's Memory_CheckOverrun (00001028) in different code.",
+      "source": "ES1XGO decompile at 000034d0, against ES1GO's at 00001028",
+      "verified": {
+        "bytes": "000034d0+75",
+        "sha1": "3390d223a895",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0000351c",
       "binary": "ES1XGO",
       "type": "function",
@@ -828,6 +918,111 @@
       "verified": {
         "bytes": "0000351c+53",
         "sha1": "3f9fec5c246c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00003554",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Memory_Alloc",
+      "description": "The same statements as ES1GO's Memory_Alloc (000010d9) in different code.",
+      "source": "Herculan/docs/es1/simulation/memory.md#the-two-programs; ES1GO decompile at 000010d9",
+      "verified": {
+        "bytes": "00003554+290",
+        "sha1": "4b0ca0e9e8ac",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00003678",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Memory_Free",
+      "description": "The same statements as ES1GO's Memory_Free (00001253) in different code.",
+      "source": "Herculan/docs/es1/simulation/memory.md#the-two-programs; ES1GO decompile at 00001253",
+      "verified": {
+        "bytes": "00003678+221",
+        "sha1": "6b108564a0f1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00003758",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Memory_Realloc",
+      "description": "The same statements as ES1GO's Memory_Realloc (000013a0) in different code.",
+      "source": "Herculan/docs/es1/simulation/memory.md#the-two-programs; ES1GO decompile at 000013a0",
+      "verified": {
+        "bytes": "00003758+515",
+        "sha1": "3fbcda9af0cb",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000395c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Memory_DrawUsageMap",
+      "description": "The same statements as ES1GO's Memory_DrawUsageMap (000016b9) in different code.",
+      "source": "ES1XGO decompile at 0000395c, against ES1GO's at 000016b9",
+      "verified": {
+        "bytes": "0000395c+372",
+        "sha1": "e2801387370e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00003ad0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Memory_PrevLinkedHeader",
+      "description": "The same statements as ES1GO's Memory_PrevLinkedHeader (0000188b) in different code.",
+      "source": "Herculan/docs/es1/simulation/memory.md#the-two-programs; ES1GO decompile at 0000188b",
+      "verified": {
+        "bytes": "00003ad0+59",
+        "sha1": "039afe2f3b65",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00003b0c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Memory_BlockIterBegin",
+      "description": "The same statements as ES1GO's Memory_BlockIterBegin (000018d1) in different code.",
+      "source": "Herculan/docs/es1/simulation/memory.md#the-two-programs; ES1GO decompile at 000018d1",
+      "verified": {
+        "bytes": "00003b0c+45",
+        "sha1": "1e1fe0f8f93c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00003b3c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Memory_BlockIterNext",
+      "description": "The same statements as ES1GO's Memory_BlockIterNext (0000190b) in different code.",
+      "source": "Herculan/docs/es1/simulation/memory.md#the-two-programs; ES1GO decompile at 0000190b",
+      "verified": {
+        "bytes": "00003b3c+65",
+        "sha1": "f9c6c44eabd7",
         "scope": "body",
         "via": "decompile"
       }
@@ -873,6 +1068,21 @@
       "verified": {
         "bytes": "00003c54+29",
         "sha1": "994ba8b0ab60",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00003c74",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "malloc",
+      "description": "The same statements as ES1GO's malloc (00001a64) in different code.",
+      "source": "Herculan/docs/es1/simulation/memory.md#the-heap",
+      "verified": {
+        "bytes": "00003c74+56",
+        "sha1": "686bb084f62b",
         "scope": "body",
         "via": "decompile"
       }
@@ -938,6 +1148,21 @@
       }
     },
     {
+      "address": "000040dc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HudFont_CellHeight2",
+      "description": "The code of ES1GO's HudFont_CellHeight2 (00051ff0), relocated operands aside.",
+      "source": "ES1XGO decompile at 000040dc, against ES1GO's at 00051ff0",
+      "verified": {
+        "bytes": "000040dc+17",
+        "sha1": "c8c8caffeea4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000040f0",
       "binary": "ES1XGO",
       "type": "function",
@@ -963,6 +1188,36 @@
       "verified": {
         "bytes": "000041dc+172",
         "sha1": "812fa929f8e7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000043ec",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "EquipmentState_Ctor",
+      "description": "(state), its argument removed by this function: the constructor of the expansion's 0xa3-byte equipment state, which ES1GO's CareerRecord_Ctor (000212ab) inlines for its 0x81-byte one: Mem_New(0xa3) when given none (0 when that fails), __vec_ctor (0004c0d3)(TechEntry_Ctor (00004450), 9, 5, state + 4) for the chassis entries and __vec_ctor(TechEntry_Ctor, 0x16, 5, state + 0x31) for the weapon entries, then the words +0x9f and +0xa1 zeroed; returns the state.",
+      "source": "ES1XGO decompile at 000043ec, against the inlined copy in ES1GO's CareerRecord_Ctor at 000212ab",
+      "verified": {
+        "bytes": "000043ec+100",
+        "sha1": "1861ae956f32",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00004450",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TechEntry_Ctor",
+      "description": "The same statements as ES1GO's TechEntry_Ctor (00021279) in different code.",
+      "source": "ES1XGO decompile at 00004450, against ES1GO's at 00021279",
+      "verified": {
+        "bytes": "00004450+46",
+        "sha1": "5eae03aa9c44",
         "scope": "body",
         "via": "decompile"
       }
@@ -1133,6 +1388,51 @@
       }
     },
     {
+      "address": "0000504c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLBase_DtorAlertCopy",
+      "description": "(object, flags), callee-cleaned, slot +0x1c of the vtable 0007555a: stores 0007555a and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLBase_DtorAlertCopy (0000257b) in different code.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#destroying-a-panel--alert_dtor-00045d0c; ES1XGO disassembly at 0000504c, against ES1GO's at 0000257b",
+      "verified": {
+        "bytes": "0000504c+34",
+        "sha1": "b814e3a334c6",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00005070",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRegion_DtorAlertCopy",
+      "description": "(region, flags), callee-cleaned, slot +0x1c of the vtable 0007558c: stores 0007558c then 0007555a and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRegion_DtorAlertCopy (000025a7) in different code.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#destroying-a-panel--alert_dtor-00045d0c; ES1XGO disassembly at 00005070, against ES1GO's at 000025a7",
+      "verified": {
+        "bytes": "00005070+40",
+        "sha1": "e6ed41ca5f6f",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00005098",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRectangleRegion_DtorAlertCopy",
+      "description": "(region, flags), callee-cleaned, slot +0x1c of the vtable 000755c4: stores 000755c4, 0007558c then 0007555a and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRectangleRegion_DtorAlertCopy (000025f0) in different code.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#destroying-a-panel--alert_dtor-00045d0c; ES1XGO disassembly at 00005098, against ES1GO's at 000025f0",
+      "verified": {
+        "bytes": "00005098+46",
+        "sha1": "770e865c0cc0",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "000050c8",
       "binary": "ES1XGO",
       "type": "function",
@@ -1160,6 +1460,21 @@
         "sha1": "c67ddbdd099b",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "000051ac",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLViewport_DtorAlertCopy",
+      "description": "(viewport, flags), callee-cleaned, slot +0x1c of the vtable 0007564a: stores 0007564a then 0007555a and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLViewport_DtorAlertCopy (000027cf) in different code.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#destroying-a-panel--alert_dtor-00045d0c; ES1XGO disassembly at 000051ac, against ES1GO's at 000027cf",
+      "verified": {
+        "bytes": "000051ac+40",
+        "sha1": "76de72864f8b",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -1268,6 +1583,96 @@
       }
     },
     {
+      "address": "00005c08",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CTLButtonControl_PaintNoOpAlertCopy",
+      "description": "(control), callee-cleaned (RET 4): an empty frame, where ES1GO's CTLButtonControl_PaintNoOpAlertCopy (000034c0) also loads its arguments into registers. Slot +4 of the vtables 00075704 and 00075760.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-panels-buttons; ES1XGO disassembly at 00005c08, against ES1GO's at 000034c0",
+      "verified": {
+        "bytes": "00005c08+7",
+        "sha1": "066f9edb7e69",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00005c10",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CTLControl_InvalidateNoOpAlertCopy",
+      "description": "(control), callee-cleaned (RET 4): an empty frame, where ES1GO's CTLControl_InvalidateNoOpAlertCopy (000034ca) also loads its arguments into registers. Slot +8 of the vtable 00075704.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-panels-buttons; ES1XGO disassembly at 00005c10, against ES1GO's at 000034ca",
+      "verified": {
+        "bytes": "00005c10+7",
+        "sha1": "066f9edb7e69",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00005c18",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CTLControl_OnClickNoOpAlertCopy",
+      "description": "(control, value), callee-cleaned (RET 8): an empty frame, where ES1GO's CTLControl_OnClickNoOpAlertCopy (000034d4) also loads its arguments into registers. Slot +0xc of the vtable 00075704 and of the slider's 000757f2.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-panels-buttons; ES1XGO disassembly at 00005c18, against ES1GO's at 000034d4",
+      "verified": {
+        "bytes": "00005c18+7",
+        "sha1": "74c72f515644",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00005c20",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CTLControl_FlushDeferredPaintNoOpAlertCopy",
+      "description": "(control), callee-cleaned (RET 4): an empty frame, where ES1GO's CTLControl_FlushDeferredPaintNoOpAlertCopy (000034e1) also loads its arguments into registers. Slot +0x10 of the vtables 00075704, 00075760, 000757f2 and 0007585a.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-panels-buttons; ES1XGO disassembly at 00005c20, against ES1GO's at 000034e1",
+      "verified": {
+        "bytes": "00005c20+7",
+        "sha1": "066f9edb7e69",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00005c38",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CTLControl_SetValueNoOpAlertCopy",
+      "description": "(control, value), callee-cleaned (RET 8): an empty frame, where ES1GO's CTLControl_SetValueNoOpAlertCopy (000034fb) also loads its arguments into registers. Slot +0x18 of the vtables 00075704 and 00075760 and of the panel button's 000757bc.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-panels-buttons; ES1XGO disassembly at 00005c38, against ES1GO's at 000034fb",
+      "verified": {
+        "bytes": "00005c38+7",
+        "sha1": "74c72f515644",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00005c40",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CTLControl_DragMoveNoOpAlertCopy",
+      "description": "(control, point), callee-cleaned (RET 8): an empty frame, where ES1GO's CTLControl_DragMoveNoOpAlertCopy (00003509) also loads its arguments into registers. Slot +0x1c of the vtables 00075704 and 00075760 and of the panel button's 000757bc.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-panels-buttons; ES1XGO disassembly at 00005c40, against ES1GO's at 00003509",
+      "verified": {
+        "bytes": "00005c40+7",
+        "sha1": "74c72f515644",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "00005c70",
       "binary": "ES1XGO",
       "type": "function",
@@ -1298,6 +1703,51 @@
       }
     },
     {
+      "address": "00006000",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CTLSliderControl_PaintNoOpAlertCopy",
+      "description": "(control), callee-cleaned (RET 4): an empty frame, where ES1GO's CTLSliderControl_PaintNoOpAlertCopy (000039aa) also loads its arguments into registers. Slot +4 of the vtables 000757f2 and 0007585a.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-slider; ES1XGO disassembly at 00006000, against ES1GO's at 000039aa",
+      "verified": {
+        "bytes": "00006000+7",
+        "sha1": "066f9edb7e69",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00006008",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CTLSliderControl_InvalidateNoOpAlertCopy",
+      "description": "(control), callee-cleaned (RET 4): an empty frame, where ES1GO's CTLSliderControl_InvalidateNoOpAlertCopy (000039b4) also loads its arguments into registers. Slot +8 of the vtable 000757f2.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-slider; ES1XGO disassembly at 00006008, against ES1GO's at 000039b4",
+      "verified": {
+        "bytes": "00006008+7",
+        "sha1": "066f9edb7e69",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00006060",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertSliderGadget_Paint",
+      "description": "(slider), callee-cleaned, slot +4 of the vtable 000758c0: the same statements as ES1GO's AlertSliderGadget_Paint (00003a1c) in different code, on the display 0009eaf0 and the mouse 0009eaec.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-slider; ES1XGO decompile at 00006060, against ES1GO's at 00003a1c",
+      "verified": {
+        "bytes": "00006060+413",
+        "sha1": "44a297d0a768",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00006208",
       "binary": "ES1XGO",
       "type": "function",
@@ -1313,6 +1763,36 @@
       }
     },
     {
+      "address": "00006298",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "BarGraph_Ctor",
+      "description": "The same statements as ES1GO's BarGraph_Ctor (00003d7c) in different code.",
+      "source": "ES1XGO decompile at 00006298, against ES1GO's at 00003d7c",
+      "verified": {
+        "bytes": "00006298+95",
+        "sha1": "3acf7a1c40ef",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000062f8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "BarGraph_NoOp",
+      "description": "(a, b), callee-cleaned (RET 8): an empty frame, where ES1GO's BarGraph_NoOp (00003de0) also loads its arguments into registers. No reference found by es2_xref.",
+      "source": "Herculan/docs/es1/simulation/cockpit-widgets.md#in-goexe; ES1XGO disassembly at 000062f8, against ES1GO's at 00003de0",
+      "verified": {
+        "bytes": "000062f8+7",
+        "sha1": "74c72f515644",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "00006300",
       "binary": "ES1XGO",
       "type": "function",
@@ -1323,6 +1803,96 @@
       "verified": {
         "bytes": "00006300+10",
         "sha1": "02b04160c7b8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000630c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "BarGraphH_Ctor",
+      "description": "The same statements as ES1GO's BarGraphH_Ctor (00003dfa) in different code.",
+      "source": "ES1XGO decompile at 0000630c, against ES1GO's at 00003dfa",
+      "verified": {
+        "bytes": "0000630c+99",
+        "sha1": "b2a96e99a4f2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00006390",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "BarGraphH_PaintToValue",
+      "description": "The same statements as ES1GO's BarGraphH_PaintToValue (00003e9f) in different code.",
+      "source": "ES1XGO decompile at 00006390, against ES1GO's at 00003e9f",
+      "verified": {
+        "bytes": "00006390+282",
+        "sha1": "38bdf1e00af5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000064ac",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "BarGraphH_RepaintSpan",
+      "description": "The same statements as ES1GO's BarGraphH_RepaintSpan (00004008) in different code.",
+      "source": "ES1XGO decompile at 000064ac, against ES1GO's at 00004008",
+      "verified": {
+        "bytes": "000064ac+457",
+        "sha1": "dc13fc649031",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00006678",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "BarGraphV_Ctor",
+      "description": "The same statements as ES1GO's BarGraphV_Ctor (00004272) in different code.",
+      "source": "ES1XGO decompile at 00006678, against ES1GO's at 00004272",
+      "verified": {
+        "bytes": "00006678+98",
+        "sha1": "2b8a2e10cdbc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000066fc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "BarGraphV_PaintToValue",
+      "description": "The same statements as ES1GO's BarGraphV_PaintToValue (00004313) in different code.",
+      "source": "ES1XGO decompile at 000066fc, against ES1GO's at 00004313",
+      "verified": {
+        "bytes": "000066fc+290",
+        "sha1": "668888148154",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00006820",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "BarGraphV_RepaintSpan",
+      "description": "The same statements as ES1GO's BarGraphV_RepaintSpan (00004480) in different code.",
+      "source": "ES1XGO decompile at 00006820, against ES1GO's at 00004480",
+      "verified": {
+        "bytes": "00006820+465",
+        "sha1": "ae182285049a",
         "scope": "body",
         "via": "decompile"
       }
@@ -1463,6 +2033,66 @@
       }
     },
     {
+      "address": "0000752c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLBase_DtorBarGraphsCopy",
+      "description": "(object, flags), callee-cleaned, slot +0x1c of the vtable 000759b2: stores 000759b2 and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLBase_DtorBarGraphsCopy (00005560) in different code.",
+      "source": "Herculan/docs/es1/simulation/cockpit-widgets.md#in-goexe; ES1XGO disassembly at 0000752c, against ES1GO's at 00005560",
+      "verified": {
+        "bytes": "0000752c+34",
+        "sha1": "0cc83728e2b6",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00007550",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRegion_DtorBarGraphsCopy",
+      "description": "(region, flags), callee-cleaned, slot +0x1c of the vtable 000759e4: stores 000759e4 then 000759b2 and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRegion_DtorBarGraphsCopy (0000558c) in different code.",
+      "source": "Herculan/docs/es1/simulation/cockpit-widgets.md#in-goexe; ES1XGO disassembly at 00007550, against ES1GO's at 0000558c",
+      "verified": {
+        "bytes": "00007550+40",
+        "sha1": "3411359e319d",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00007578",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRectangleRegion_DtorBarGraphsCopy",
+      "description": "(region, flags), callee-cleaned, slot +0x1c of the vtable 00075a1c: stores 00075a1c, 000759e4 then 000759b2 and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRectangleRegion_DtorBarGraphsCopy (000055d5) in different code.",
+      "source": "Herculan/docs/es1/simulation/cockpit-widgets.md#in-goexe; ES1XGO disassembly at 00007578, against ES1GO's at 000055d5",
+      "verified": {
+        "bytes": "00007578+46",
+        "sha1": "54493888b2ce",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00007678",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "LedBmBarGraphH_RepaintNoOp",
+      "description": "(bar, a, b), callee-cleaned (RET 0xc): an empty frame, where ES1GO's LedBmBarGraphH_RepaintNoOp (00005767) also loads its arguments into registers. Slot +8 of the vtable 00075a52.",
+      "source": "Herculan/docs/es1/simulation/cockpit-widgets.md#in-goexe; ES1XGO disassembly at 00007678, against ES1GO's at 00005767",
+      "verified": {
+        "bytes": "00007678+7",
+        "sha1": "218989d4e0fc",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "00007680",
       "binary": "ES1XGO",
       "type": "function",
@@ -1490,6 +2120,21 @@
         "sha1": "22364d38a4cc",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00007b38",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "LedBmBarGraphV_RepaintNoOp",
+      "description": "(bar, a, b), callee-cleaned (RET 0xc): an empty frame, where ES1GO's LedBmBarGraphV_RepaintNoOp (00005d70) also loads its arguments into registers. Slot +8 of the vtable 00075a7a.",
+      "source": "Herculan/docs/es1/simulation/cockpit-widgets.md#in-goexe; ES1XGO disassembly at 00007b38, against ES1GO's at 00005d70",
+      "verified": {
+        "bytes": "00007b38+7",
+        "sha1": "218989d4e0fc",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -1563,6 +2208,36 @@
       "verified": {
         "bytes": "000086cc+205",
         "sha1": "b11447af222b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000896c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ControlsPanel_Revert",
+      "description": "The same statements as ES1GO's ControlsPanel_Revert (00006df6) in different code.",
+      "source": "ES1XGO decompile at 0000896c, against ES1GO's at 00006df6",
+      "verified": {
+        "bytes": "0000896c+123",
+        "sha1": "519dacf15895",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00009a30",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_ClearHandlersAndInit",
+      "description": "ES1GO's Prefs_ClearHandlersAndInit (000081a4) over 18 options: zeroes the 18 dwords of the handler table 0009dab8 and runs Prefs_Init (0000a120).",
+      "source": "ES1XGO decompile at 00009a30, against ES1GO's at 000081a4",
+      "verified": {
+        "bytes": "00009a30+34",
+        "sha1": "8897b9c4a039",
         "scope": "body",
         "via": "decompile"
       }
@@ -2112,6 +2787,36 @@
       "verified": {
         "bytes": "0000b05c+27",
         "sha1": "c9491526555b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000b078",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSLight_Dtor",
+      "description": "(light, flags), callee-cleaned: the same statements as ES1GO's TSLight_Dtor (000099cd) in different code, on the vtable 0007602e.",
+      "source": "Herculan/docs/es1/shell/map.md#destroying-it; ES1XGO decompile at 0000b078, against ES1GO's at 000099cd",
+      "verified": {
+        "bytes": "0000b078+56",
+        "sha1": "6fd4ff251859",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000b0b0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSSunLight_Dtor",
+      "description": "(light, flags), callee-cleaned, slot +4 of TSSunLight's vtable 0007604e: the same statements as ES1GO's TSSunLight_Dtor (00009a0d) in different code, storing 0007604e then 0007602e at +0x12.",
+      "source": "Herculan/docs/es1/shell/map.md#destroying-it; ES1XGO decompile at 0000b0b0, against ES1GO's at 00009a0d",
+      "verified": {
+        "bytes": "0000b0b0+63",
+        "sha1": "524407da3851",
         "scope": "body",
         "via": "decompile"
       }
@@ -2837,6 +3542,21 @@
       }
     },
     {
+      "address": "00010584",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Label_SetRectAroundPoint",
+      "description": "The same statements as ES1GO's Label_SetRectAroundPoint (0000fdc6) in different code.",
+      "source": "ES1XGO decompile at 00010584, against ES1GO's at 0000fdc6",
+      "verified": {
+        "bytes": "00010584+186",
+        "sha1": "c12b3bf7c0dc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00010640",
       "binary": "ES1XGO",
       "type": "function",
@@ -2939,6 +3659,21 @@
         "sha1": "f3835d2b5c54",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "0001147f",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CtlMgr_StaticInit",
+      "description": "No arguments, static constructor table entry 0008ccc0: does nothing but the never-taken null tests of its inlined constructors. The expansion has no CTL_MGR.BND loader, so ES1GO's CtlMgr_StaticInit (00010dce)'s RegisterSubsystemLoader call is absent.",
+      "source": "ES1XGO decompile and disassembly at 0001147f, against ES1GO's at 00010dce",
+      "verified": {
+        "bytes": "0001147f+95",
+        "sha1": "cf3deb7abb38",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -3162,6 +3897,21 @@
       "verified": {
         "bytes": "00013070+346",
         "sha1": "01ca96485dae",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000131cc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Shell_QuitKeyCallback",
+      "description": "The same statements as ES1GO's Shell_QuitKeyCallback (00012b01) in different code.",
+      "source": "ES1XGO decompile at 000131cc, against ES1GO's at 00012b01",
+      "verified": {
+        "bytes": "000131cc+72",
+        "sha1": "7b9737cd19cd",
         "scope": "body",
         "via": "decompile"
       }
@@ -3447,6 +4197,21 @@
       "verified": {
         "bytes": "000154bc+233",
         "sha1": "f88984aaad69",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000155a8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "PilotNames_Free",
+      "description": "The same statements as ES1GO's PilotNames_Free (00015153) in different code.",
+      "source": "ES1XGO decompile at 000155a8, against ES1GO's at 00015153",
+      "verified": {
+        "bytes": "000155a8+118",
+        "sha1": "6b91392b0e02",
         "scope": "body",
         "via": "decompile"
       }
@@ -4186,7 +4951,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Roster_NthUsedRecord",
-      "description": "(roster, n) in stack order, callee-cleaned: returns 0 when n is 0; otherwise counts the records 1 to 0x28 (roster + 0x27 + 0x219 * i) whose first byte is not 0 and returns the index of the n-th, or 0 when there are fewer. es2_xref finds four calls, from Roster_RestoreBackup (0001738c), Career_StartMission (00017964), CareerRecordsMenu_OnMessage (00029e54) and 0002a10c; the same statements as ES1GO's Roster_NthUsedRecord (00016845) in different code.",
+      "description": "(roster, n) in stack order, callee-cleaned: returns 0 when n is 0; otherwise counts the records 1 to 0x28 (roster + 0x27 + 0x219 * i) whose first byte is not 0 and returns the index of the n-th, or 0 when there are fewer. es2_xref finds four calls, from Roster_RestoreBackup (0001738c), Career_StartMission (00017964), CareerRecordsMenu_OnMessage (00029e54) and CareerStatsAlert_OnMessage (0002a10c); the same statements as ES1GO's Roster_NthUsedRecord (00016845) in different code.",
       "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-career-record",
       "verified": {
         "bytes": "000173b4+81",
@@ -4266,6 +5031,21 @@
       "verified": {
         "bytes": "000179e0+113",
         "sha1": "4ad0f31dafa2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00017a54",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "medium",
+      "name": "maybe_Roster_ReadPlayerEntry",
+      "description": "ES1GO's maybe_Roster_ReadPlayerEntry (00016fb0) with p + 0x35 in place of p + 0x31: reads 2 bytes through the stream's slot +0x1c into it.",
+      "source": "ES1XGO decompile at 00017a54, against ES1GO's at 00016fb0",
+      "verified": {
+        "bytes": "00017a54+32",
+        "sha1": "3eb68d468969",
         "scope": "body",
         "via": "decompile"
       }
@@ -4523,6 +5303,21 @@
         "sha1": "4257711bfeb0",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "00019094",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Career_StaticInit",
+      "description": "The same statements as ES1GO's Career_StaticInit (00018629) in different code, zeroing the words 0008d7d0, 0008d7d2 and 0008d7d4.",
+      "source": "ES1XGO decompile at 00019094, against ES1GO's at 00018629",
+      "verified": {
+        "bytes": "00019094+25",
+        "sha1": "4a3118445312",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -4901,16 +5696,46 @@
       }
     },
     {
+      "address": "0001a7c8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercStatus_SetExternalArea",
+      "description": "The same statements as ES1GO's HercStatus_SetExternalArea (0001a42c) in different code. The area word lists are at 00076e8c, with the same values.",
+      "source": "ES1XGO decompile at 0001a7c8, against ES1GO's at 0001a42c",
+      "verified": {
+        "bytes": "0001a7c8+84",
+        "sha1": "2990516f4b25",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001a81c",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "HercStatus_Set",
-      "description": "(block, value, index, kind) in stack order, its arguments removed by this function: for kind 0x785 0001a7c8(block, value, index); for 0x784 sets the internal word +0x1a + 2 x index to value; for 0x786 the per-mount word +0x2e + 2 x index; any other kind changes nothing; the same statements as ES1GO's HercStatus_Set (0001a492) in different code.",
+      "description": "(block, value, index, kind) in stack order, its arguments removed by this function: for kind 0x785 HercStatus_SetExternalArea (0001a7c8)(block, value, index); for 0x784 sets the internal word +0x1a + 2 x index to value; for 0x786 the per-mount word +0x2e + 2 x index; any other kind changes nothing; the same statements as ES1GO's HercStatus_Set (0001a492) in different code.",
       "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-herc-record",
       "verified": {
         "bytes": "0001a81c+88",
         "sha1": "03d9cf44bd1d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001a8a0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DUIControl_SetHitMode",
+      "description": "The same statements as ES1GO's DUIControl_SetHitMode (0001a4f4) in different code.",
+      "source": "ES1XGO decompile at 0001a8a0, against ES1GO's at 0001a4f4",
+      "verified": {
+        "bytes": "0001a8a0+74",
+        "sha1": "9e771867088e",
         "scope": "body",
         "via": "decompile"
       }
@@ -4943,6 +5768,21 @@
         "sha1": "066f9edb7e69",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "0001a9cc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "BarGraph_NoOpWindowCopy",
+      "description": "(a, b), callee-cleaned (RET 8): an empty frame, where ES1GO's BarGraph_NoOpWindowCopy (0001a665) also loads its arguments into registers. Slot +0x14 of the vtable 00076eca.",
+      "source": "Herculan/docs/es1/shell/menus.md#where-the-object-files-start-and-end; ES1XGO disassembly at 0001a9cc, against ES1GO's at 0001a665",
+      "verified": {
+        "bytes": "0001a9cc+7",
+        "sha1": "74c72f515644",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -5036,6 +5876,51 @@
       }
     },
     {
+      "address": "0001b110",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLBase_DtorWindowCopy",
+      "description": "(object, flags), callee-cleaned, slot +0x1c of the vtable 00076f6e: stores 00076f6e and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLBase_DtorWindowCopy (0001aec1) in different code.",
+      "source": "Herculan/docs/es1/shell/menus.md#where-the-object-files-start-and-end; ES1XGO disassembly at 0001b110, against ES1GO's at 0001aec1",
+      "verified": {
+        "bytes": "0001b110+34",
+        "sha1": "1ffa015b640e",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0001b134",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRegion_DtorWindowCopy",
+      "description": "(region, flags), callee-cleaned, slot +0x1c of the vtable 00076fa0: stores 00076fa0 then 00076f6e and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRegion_DtorWindowCopy (0001aeed) in different code.",
+      "source": "Herculan/docs/es1/shell/menus.md#where-the-object-files-start-and-end; ES1XGO disassembly at 0001b134, against ES1GO's at 0001aeed",
+      "verified": {
+        "bytes": "0001b134+40",
+        "sha1": "41530e518a9c",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0001b15c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRectangleRegion_DtorWindowCopy",
+      "description": "(region, flags), callee-cleaned, slot +0x1c of the vtable 00076fd8: stores 00076fd8, 00076fa0 then 00076f6e and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRectangleRegion_DtorWindowCopy (0001af36) in different code.",
+      "source": "Herculan/docs/es1/shell/menus.md#where-the-object-files-start-and-end; ES1XGO disassembly at 0001b15c, against ES1GO's at 0001af36",
+      "verified": {
+        "bytes": "0001b15c+46",
+        "sha1": "f971b1b850bc",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "0001b18c",
       "binary": "ES1XGO",
       "type": "function",
@@ -5046,6 +5931,21 @@
       "verified": {
         "bytes": "0001b18c+220",
         "sha1": "06fddcba26a3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001b268",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "WindowHotspot_Dtor",
+      "description": "The same statements as ES1GO's WindowHotspot_Dtor (0001b06f) in different code.",
+      "source": "ES1XGO decompile at 0001b268, against ES1GO's at 0001b06f",
+      "verified": {
+        "bytes": "0001b268+53",
+        "sha1": "1a6bad62b5f3",
         "scope": "body",
         "via": "decompile"
       }
@@ -5091,6 +5991,21 @@
       "verified": {
         "bytes": "0001b428+182",
         "sha1": "c2c33e4ecbe9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001b4e0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DUIWindow_Offset",
+      "description": "The same statements as ES1GO's DUIWindow_Offset (0001b395) in different code.",
+      "source": "ES1XGO decompile at 0001b4e0, against ES1GO's at 0001b395",
+      "verified": {
+        "bytes": "0001b4e0+125",
+        "sha1": "dc17b56fd701",
         "scope": "body",
         "via": "decompile"
       }
@@ -5448,6 +6363,36 @@
       }
     },
     {
+      "address": "0001ce7c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DUIButtonControl_Dtor",
+      "description": "The same statements as ES1GO's DUIButtonControl_Dtor (0001cfd8) in different code.",
+      "source": "ES1XGO decompile at 0001ce7c, against ES1GO's at 0001cfd8",
+      "verified": {
+        "bytes": "0001ce7c+42",
+        "sha1": "62cb7385f047",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001cec0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "BarGraph_NoOpButtonCopy",
+      "description": "(a, b), callee-cleaned (RET 8): an empty frame, where ES1GO's BarGraph_NoOpButtonCopy (0001d041) also loads its arguments into registers. Slot +0x14 of the eleven button-file vtables from 00077068 to 000774c8 that a search of the image for its address finds.",
+      "source": "Herculan/docs/es1/shell/menus.md#where-the-object-files-start-and-end; ES1XGO disassembly at 0001cec0, against ES1GO's at 0001d041",
+      "verified": {
+        "bytes": "0001cec0+7",
+        "sha1": "74c72f515644",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "0001cf58",
       "binary": "ES1XGO",
       "type": "function",
@@ -5490,6 +6435,51 @@
         "sha1": "82362e121bdc",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "0001d850",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTBmpButton_Dtor",
+      "description": "(button, flags), callee-cleaned, slot +4 of MTBmpButton's vtable 00077182: the same statements as ES1GO's MTBmpButton_Dtor (0001da8d) in different code, storing 00077182, 000770c4, 00077068 and 00077122 in turn at +0x20.",
+      "source": "Herculan/docs/es1/shell/menus.md#buttons; ES1XGO decompile at 0001d850, against ES1GO's at 0001da8d",
+      "verified": {
+        "bytes": "0001d850+56",
+        "sha1": "307f2052d6ae",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001d888",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTBmpButton_GetRect",
+      "description": "The same statements as ES1GO's MTBmpButton_GetRect (0001db1d) in different code.",
+      "source": "ES1XGO decompile at 0001d888, against ES1GO's at 0001db1d",
+      "verified": {
+        "bytes": "0001d888+99",
+        "sha1": "92a41a26087e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001d8ec",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTBmpButton_Draw",
+      "description": "The same statements as ES1GO's MTBmpButton_Draw (0001db87) in different code.",
+      "source": "ES1XGO decompile at 0001d8ec, against ES1GO's at 0001db87",
+      "verified": {
+        "bytes": "0001d8ec+256",
+        "sha1": "832501106c79",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -6138,6 +7128,36 @@
       }
     },
     {
+      "address": "00020608",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "PilotEntry_Ctor",
+      "description": "The same statements as ES1GO's PilotEntry_Ctor (00021204) in different code.",
+      "source": "ES1XGO decompile at 00020608, against ES1GO's at 00021204",
+      "verified": {
+        "bytes": "00020608+105",
+        "sha1": "130c4c4122ac",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00020674",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerRecord_Ctor",
+      "description": "ES1GO's CareerRecord_Ctor (000212ab) for the expansion's 0x219-byte record: Mem_New(0x219) when given none (0 when that fails), __vec_ctor (0004c0d3)(PilotEntry_Ctor (00020608), 4, 0x25, record + 0x14), then EquipmentState_Ctor (000043ec) on the equipment state at +0xa8; returns the record.",
+      "source": "ES1XGO decompile at 00020674, against ES1GO's at 000212ab",
+      "verified": {
+        "bytes": "00020674+67",
+        "sha1": "c4b71cc730f1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000206e4",
       "binary": "ES1XGO",
       "type": "function",
@@ -6178,6 +7198,66 @@
       "verified": {
         "bytes": "00020880+65",
         "sha1": "84d5ea4e78fd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000208c4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRectangleRegion_DtorSpriteCopy",
+      "description": "(region, flags), callee-cleaned, slot +0x1c of the vtable 00077e40: stores 00077e40, 00077e70 then 00077e9e and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRectangleRegion_DtorSpriteCopy (000215b8) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#where-the-code-lies; ES1XGO disassembly at 000208c4, against ES1GO's at 000215b8",
+      "verified": {
+        "bytes": "000208c4+46",
+        "sha1": "18c74dd6b077",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "000208f4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRegion_DtorSpriteCopy",
+      "description": "(region, flags), callee-cleaned, slot +0x1c of the vtable 00077e70: stores 00077e70 then 00077e9e and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRegion_DtorSpriteCopy (00021623) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#where-the-code-lies; ES1XGO disassembly at 000208f4, against ES1GO's at 00021623",
+      "verified": {
+        "bytes": "000208f4+40",
+        "sha1": "e6e5fa7df8fa",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0002091c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLBase_DtorSpriteCopy",
+      "description": "(object, flags), callee-cleaned, slot +0x1c of the vtable 00077e9e: stores 00077e9e and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLBase_DtorSpriteCopy (0002166c) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#where-the-code-lies; ES1XGO disassembly at 0002091c, against ES1GO's at 0002166c",
+      "verified": {
+        "bytes": "0002091c+34",
+        "sha1": "194544655668",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0002097c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sprite_Set",
+      "description": "(sprite, mode, x, y, bitmap), callee-cleaned: the same statements as ES1GO's Sprite_Set (000216e0) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#sprites; ES1XGO decompile at 0002097c, against ES1GO's at 000216e0",
+      "verified": {
+        "bytes": "0002097c+164",
+        "sha1": "c0e0853ecf3b",
         "scope": "body",
         "via": "decompile"
       }
@@ -6243,12 +7323,27 @@
       }
     },
     {
+      "address": "00021140",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Point_DefaultCtorHercCopy",
+      "description": "(point), callee-cleaned: the code of ES1GO's Point_DefaultCtorHercCopy (0002560e), relocated operands aside: allocates 8 bytes for a null point and returns it, writing no field.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#where-the-code-lies; ES1XGO disassembly at 00021140, against ES1GO's at 0002560e",
+      "verified": {
+        "bytes": "00021140+27",
+        "sha1": "5d0406aee732",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "0002115c",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "HercResources_Alloc",
-      "description": "(): allocates the per-chassis arrays HercResources_Load (00020dc0) fills, each of the chassis count at HercResources_ChassisCount (00077ee8): dword arrays at 00077ef0 to 00077f00 (zeroed), 00077f08 to 00077f18, 00077f30, 00077f34, 00077f20, 00077f04 and 00077f2c; word arrays at 00077f24 and 00077f28; 8-byte elements at 00077f1c (constructor 00021140); and count x 6 bytes at 0009e662.",
+      "description": "(): allocates the per-chassis arrays HercResources_Load (00020dc0) fills, each of the chassis count at HercResources_ChassisCount (00077ee8): dword arrays at 00077ef0 to 00077f00 (zeroed), 00077f08 to 00077f18, 00077f30, 00077f34, 00077f20, 00077f04 and 00077f2c; word arrays at 00077f24 and 00077f28; 8-byte elements at 00077f1c (constructor Point_DefaultCtorHercCopy (00021140)); and count x 6 bytes at 0009e662.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "0002115c+510",
@@ -6283,6 +7378,21 @@
       "verified": {
         "bytes": "00021610+65",
         "sha1": "88c20487fd32",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00021654",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercLayout_Free",
+      "description": "ES1GO's HercLayout_Free (00021fbc) over HercResources_ChassisCount chassis in place of 8, from the per-chassis mount arrays the pointer 0009e662 holds.",
+      "source": "ES1XGO decompile at 00021654, against ES1GO's at 00021fbc",
+      "verified": {
+        "bytes": "00021654+146",
+        "sha1": "c386293dffda",
         "scope": "body",
         "via": "decompile"
       }
@@ -6510,6 +7620,21 @@
         "sha1": "9f3bb8b8d746",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "0002237c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MountPicture_Clear",
+      "description": "(element), callee-cleaned: the same statements as ES1GO's MountPicture_Clear (00022c51) in different code: nulls the record +0 and Sprite_Set (0002097c)(element + 4, 0, 0, 0, no bitmap). No caller found by es2_xref.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-hercs-diagram; ES1XGO decompile and disassembly at 0002237c, against ES1GO's at 00022c51",
+      "verified": {
+        "bytes": "0002237c+58",
+        "sha1": "0515b5cf1f53",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -6793,6 +7918,36 @@
       "verified": {
         "bytes": "00023330+350",
         "sha1": "e24cd19aa165",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00023490",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sprite_Ctor",
+      "description": "The same statements as ES1GO's Sprite_Ctor (00023f2c) in different code.",
+      "source": "ES1XGO decompile at 00023490, against ES1GO's at 00023f2c",
+      "verified": {
+        "bytes": "00023490+306",
+        "sha1": "968104b85c84",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000235c4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_ReadOverDiagram",
+      "description": "The same statements as ES1GO's Herc_ReadOverDiagram (000240bc) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-mount-highlight; ES1GO decompile at 000240bc",
+      "verified": {
+        "bytes": "000235c4+242",
+        "sha1": "a992f34b2f22",
         "scope": "body",
         "via": "decompile"
       }
@@ -7248,6 +8403,21 @@
       }
     },
     {
+      "address": "00025e2a",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Profile_Save",
+      "description": "The code of ES1GO's Profile_Save (00027056), relocated operands aside.",
+      "source": "ES1XGO decompile at 00025e2a, against ES1GO's at 00027056",
+      "verified": {
+        "bytes": "00025e2a+280",
+        "sha1": "c3f2ed18ee07",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00026a4c",
       "binary": "ES1XGO",
       "type": "function",
@@ -7443,12 +8613,27 @@
       }
     },
     {
+      "address": "00026f30",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_SkipStream",
+      "description": "(stock, stream) in stack order, callee-cleaned: the same statements as ES1GO's Inventory_SkipStream (00028149) in different code: reads past a stock, seeking 2 bytes past each record's slot and 2 x its value count past its values. The stock argument is not read.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-weapon-stock; ES1XGO decompile at 00026f30, against ES1GO's at 00028149",
+      "verified": {
+        "bytes": "00026f30+128",
+        "sha1": "c9a8b7bc4809",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00026fb0",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "Inventory_TraceSlots",
-      "description": "(stock), callee-cleaned: with the byte 00077c3c set, calls 0003c7b0(the slot's stack, 6 x the slots passed before it, 0x11) for each slot 0 to 13 but 5, then 0003c7b0(stack, 6 x those passed from 14, 0x14) for each slot 14 to 21 but 17; nothing with the byte clear. ES1GO's Inventory_TraceSlots (000281d7) tests no byte and walks the slot count +0.",
+      "description": "(stock), callee-cleaned: with the byte 00077c3c set, calls NoOp_TwoArgs (0003c7b0)(the slot's stack, 6 x the slots passed before it, 0x11) for each slot 0 to 13 but 5, then NoOp_TwoArgs (0003c7b0)(stack, 6 x those passed from 14, 0x14) for each slot 14 to 21 but 17; nothing with the byte clear. ES1GO's Inventory_TraceSlots (000281d7) tests no byte and walks the slot count +0.",
       "source": "ES1XGO decompile at 00026fb0",
       "verified": {
         "bytes": "00026fb0+161",
@@ -7988,7 +9173,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Repair_AutoSelected",
-      "description": "(): Repair_Auto (000287c4)(Career_Salvage (00077c28), Hangar_SelectedSlot (00078264)). REPAIR's REPAIR ALL. The code of ES1GO's Repair_AutoSelected (00029bdd), relocated operands aside.",
+      "description": "The code of ES1GO's Repair_AutoSelected (00029bdd), relocated operands aside.",
       "source": "Herculan/docs/es1/shell/repair-and-build.md#repair-all; ES1GO decompile at 00029bdd",
       "verified": {
         "bytes": "000287ac+22",
@@ -8328,6 +9513,21 @@
       }
     },
     {
+      "address": "00029954",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerMenu_OnMessage",
+      "description": "(menu, message), callee-cleaned, slot +8 of CareerMenu's vtable 000798ae: the statements of ES1GO's CareerMenu_OnMessage (0002aa0e), its seven ids at 0007849c and cases at 000784b8, with 0x219-byte career records from 0008dc0f. The loaded entry is the word +0x17 of the object 0009e5b0 points to, where the base game has the global 0009b212, and every message ends by storing the list box's value in Career_SelectedEntries (0009e5b4), indexed by BattleSet_Selected (0009e5b8), where the base game has one Career_SelectedEntry.",
+      "source": "Herculan/docs/es1/shell/career.md#the-buttons; ES1XGO disassembly at 00029954, against ES1GO's decompile at 0002aa0e",
+      "verified": {
+        "bytes": "00029954+942",
+        "sha1": "9270b1ceca54",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "00029d04",
       "binary": "ES1XGO",
       "type": "function",
@@ -8370,6 +9570,21 @@
         "sha1": "41c06970247e",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "0002a10c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerStatsAlert_OnMessage",
+      "description": "(menu, message), callee-cleaned: the same statements as ES1GO's CareerStatsAlert_OnMessage (0002b2cc) in different code: for the target 99, sets the word 0008dbf3 to Roster_NthUsedRecord(Career_Roster, 0). Slot +8 of CareerStatsAlert's vtable 00079c0c.",
+      "source": "Herculan/docs/es1/shell/career.md#the-stats; ES1XGO decompile at 0002a10c, against ES1GO's at 0002b2cc",
+      "verified": {
+        "bytes": "0002a10c+42",
+        "sha1": "bda602dc2796",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -8490,6 +9705,51 @@
         "sha1": "6fd7172823e5",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "0002aba8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLBase_DtorMenuHandlersCopy",
+      "description": "(object, flags), callee-cleaned, slot +0x1c of the vtable 000785e2: stores 000785e2 and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLBase_DtorMenuHandlersCopy (0002bd95) in different code.",
+      "source": "Herculan/docs/es1/shell/main-menu.md#where-the-object-files-start-and-end; ES1XGO disassembly at 0002aba8, against ES1GO's at 0002bd95",
+      "verified": {
+        "bytes": "0002aba8+34",
+        "sha1": "3dbfe31a9c56",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0002abcc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRegion_DtorMenuHandlersCopy",
+      "description": "(region, flags), callee-cleaned, slot +0x1c of the vtable 00078614: stores 00078614 then 000785e2 and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRegion_DtorMenuHandlersCopy (0002bdc1) in different code.",
+      "source": "Herculan/docs/es1/shell/main-menu.md#where-the-object-files-start-and-end; ES1XGO disassembly at 0002abcc, against ES1GO's at 0002bdc1",
+      "verified": {
+        "bytes": "0002abcc+40",
+        "sha1": "b6f6669d702e",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0002abf4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRectangleRegion_DtorMenuHandlersCopy",
+      "description": "(region, flags), callee-cleaned, slot +0x1c of the vtable 0007864c: stores 0007864c, 00078614 then 000785e2 and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRectangleRegion_DtorMenuHandlersCopy (0002be0a) in different code.",
+      "source": "Herculan/docs/es1/shell/main-menu.md#where-the-object-files-start-and-end; ES1XGO disassembly at 0002abf4, against ES1GO's at 0002be0a",
+      "verified": {
+        "bytes": "0002abf4+46",
+        "sha1": "5dbf5faca941",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -9546,6 +10806,21 @@
       }
     },
     {
+      "address": "00033958",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mission_BuildPathFromFiles",
+      "description": "The same statements as ES1GO's Mission_BuildPathFromFiles (000366c1) in different code.",
+      "source": "ES1XGO decompile at 00033958, against ES1GO's at 000366c1",
+      "verified": {
+        "bytes": "00033958+326",
+        "sha1": "b203d844d2f2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00033aa0",
       "binary": "ES1XGO",
       "type": "function",
@@ -9681,6 +10956,21 @@
       }
     },
     {
+      "address": "00034544",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "WordList_CountNonNegative",
+      "description": "The same statements as ES1GO's WordList_CountNonNegative (000373d3) in different code.",
+      "source": "ES1XGO decompile at 00034544, against ES1GO's at 000373d3",
+      "verified": {
+        "bytes": "00034544+39",
+        "sha1": "7d50e5817cf3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0003456c",
       "binary": "ES1XGO",
       "type": "function",
@@ -9811,6 +11101,21 @@
       "verified": {
         "bytes": "00034b80+46",
         "sha1": "4739c92e2ec9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00034bb0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Dir_ListFilesByName",
+      "description": "(name), callee-cleaned: the same statements as ES1GO's Dir_ListFilesByName (00037add) in different code: the 0-terminated list of the files the format 00078fb5, %s\\*.%s with name twice, finds, each name copied to a 20-byte buffer, or 0 when there is none. findfirst is 00058040 and findnext 00058058.",
+      "source": "Herculan/docs/es1/shell/message-box.md#where-the-object-files-start-and-end; ES1XGO decompile at 00034bb0, against ES1GO's at 00037add",
+      "verified": {
+        "bytes": "00034bb0+288",
+        "sha1": "00215361bef4",
         "scope": "body",
         "via": "decompile"
       }
@@ -10071,6 +11376,21 @@
       }
     },
     {
+      "address": "00036198",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DamageValues_StaticInit",
+      "description": "ES1GO's DamageValues_StaticInit (00038e2f) with 9 rows in place of 16: __vec_ctor (0004c0d3)(HercStatus_Ctor (0001a69c), 9, 0x42, Repair_ChassisRows (0009348c)).",
+      "source": "ES1XGO decompile at 00036198, against ES1GO's at 00038e2f",
+      "verified": {
+        "bytes": "00036198+24",
+        "sha1": "60f807f06214",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000361dc",
       "binary": "ES1XGO",
       "type": "function",
@@ -10096,6 +11416,81 @@
       "verified": {
         "bytes": "00036278+608",
         "sha1": "fa1e704eb37d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000364d8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellBackdrop_Ctor",
+      "description": "The same statements as ES1GO's ShellBackdrop_Ctor (0003918e) in different code.",
+      "source": "ES1XGO decompile at 000364d8, against ES1GO's at 0003918e",
+      "verified": {
+        "bytes": "000364d8+337",
+        "sha1": "6b5c45545a6b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003662c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLBase_DtorShellCopy",
+      "description": "(object, flags), callee-cleaned, slot +0x1c of the vtable 0007950e: stores 0007950e and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLBase_DtorShellCopy (00039342) in different code.",
+      "source": "Herculan/docs/es1/shell/menus.md#where-the-object-files-start-and-end; ES1XGO disassembly at 0003662c, against ES1GO's at 00039342",
+      "verified": {
+        "bytes": "0003662c+34",
+        "sha1": "b74ccc675107",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00036650",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRegion_DtorShellCopy",
+      "description": "(region, flags), callee-cleaned, slot +0x1c of the vtable 00079540: stores 00079540 then 0007950e and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRegion_DtorShellCopy (0003936e) in different code.",
+      "source": "Herculan/docs/es1/shell/menus.md#where-the-object-files-start-and-end; ES1XGO disassembly at 00036650, against ES1GO's at 0003936e",
+      "verified": {
+        "bytes": "00036650+40",
+        "sha1": "071e762d9231",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00036678",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRectangleRegion_DtorShellCopy",
+      "description": "(region, flags), callee-cleaned, slot +0x1c of the vtable 00079578: stores 00079578, 00079540 then 0007950e and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRectangleRegion_DtorShellCopy (000393b7) in different code.",
+      "source": "Herculan/docs/es1/shell/menus.md#where-the-object-files-start-and-end; ES1XGO disassembly at 00036678, against ES1GO's at 000393b7",
+      "verified": {
+        "bytes": "00036678+46",
+        "sha1": "58b8dc8c1d7f",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "000366a8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellBackdrop_Dtor",
+      "description": "(backdrop, flags), callee-cleaned: the same statements as ES1GO's ShellBackdrop_Dtor (00039422) in different code: destroys the palette 00077c0c through its slot +0x1c with 3 when it is set and clears it, stores the region's vtables 00079578, 00079540 and 0007950e at +4, and frees backdrop when bit 0 of flags is set.",
+      "source": "Herculan/docs/es1/shell/menus.md#the-backdrop; ES1XGO decompile at 000366a8, against ES1GO's at 00039422",
+      "verified": {
+        "bytes": "000366a8+109",
+        "sha1": "7be544eeec14",
         "scope": "body",
         "via": "decompile"
       }
@@ -10218,6 +11613,21 @@
         "sha1": "22b0d035fcfd",
         "scope": "body",
         "via": "disasm"
+      }
+    },
+    {
+      "address": "000382c4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerMenu_Dtor",
+      "description": "(menu, flags), callee-cleaned, slot +4 of CareerMenu's vtable 000798ae: the same statements as ES1GO's CareerMenu_Dtor (0003b828) in different code.",
+      "source": "Herculan/docs/es1/shell/menus.md#the-screens; ES1XGO decompile at 000382c4, against ES1GO's at 0003b828",
+      "verified": {
+        "bytes": "000382c4+67",
+        "sha1": "455bf6fed507",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -10401,6 +11811,21 @@
       }
     },
     {
+      "address": "0003be68",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "AnyDisabledAlert_Dtor",
+      "description": "The same statements as ES1GO's AnyDisabledAlert_Dtor (0003faf5) in different code.",
+      "source": "ES1XGO decompile at 0003be68, against ES1GO's at 0003faf5",
+      "verified": {
+        "bytes": "0003be68+67",
+        "sha1": "1427c2bfae70",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0003beac",
       "binary": "ES1XGO",
       "type": "function",
@@ -10443,6 +11868,66 @@
         "sha1": "bb9866909529",
         "scope": "body",
         "via": "disasm"
+      }
+    },
+    {
+      "address": "0003bf78",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "NewCareerAlert_Dtor",
+      "description": "The same statements as ES1GO's NewCareerAlert_Dtor (0003fdd1) in different code.",
+      "source": "ES1XGO decompile at 0003bf78, against ES1GO's at 0003fdd1",
+      "verified": {
+        "bytes": "0003bf78+67",
+        "sha1": "01778cc13e79",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003bfbc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerRecordsMenu_Dtor",
+      "description": "The same statements as ES1GO's CareerRecordsMenu_Dtor (0003fe88) in different code.",
+      "source": "ES1XGO decompile at 0003bfbc, against ES1GO's at 0003fe88",
+      "verified": {
+        "bytes": "0003bfbc+67",
+        "sha1": "59901ee5b593",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c000",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerStatsAlert_Dtor",
+      "description": "(menu, flags), callee-cleaned, slot +4 of CareerStatsAlert's vtable 00079c0c, whose slot +8 is CareerStatsAlert_OnMessage (0002a10c): the same statements as ES1GO's CareerStatsAlert_Dtor (0003ff3f) in different code.",
+      "source": "Herculan/docs/es1/shell/menus.md#the-screens; ES1XGO decompile at 0003c000, against ES1GO's at 0003ff3f",
+      "verified": {
+        "bytes": "0003c000+67",
+        "sha1": "416baa635466",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c088",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "KIAWarningAlert_Dtor",
+      "description": "The same statements as ES1GO's KIAWarningAlert_Dtor (000400ad) in different code.",
+      "source": "ES1XGO decompile at 0003c088, against ES1GO's at 000400ad",
+      "verified": {
+        "bytes": "0003c088+67",
+        "sha1": "9f9240c7b18c",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -10503,6 +11988,21 @@
         "sha1": "e48039561705",
         "scope": "body",
         "via": "disasm"
+      }
+    },
+    {
+      "address": "0003c1dc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "BattlesetAlert_Dtor",
+      "description": "The same statements as ES1GO's BattlesetAlert_Dtor (00040440) in different code.",
+      "source": "ES1XGO decompile at 0003c1dc, against ES1GO's at 00040440",
+      "verified": {
+        "bytes": "0003c1dc+67",
+        "sha1": "b2869c3f5d1d",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -10686,6 +12186,21 @@
       }
     },
     {
+      "address": "0003c7b0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "NoOp_TwoArgs",
+      "description": "The same statements as ES1GO's NoOp_TwoArgs (00040d41) in different code.",
+      "source": "ES1XGO decompile at 0003c7b0, against ES1GO's at 00040d41",
+      "verified": {
+        "bytes": "0003c7b0+7",
+        "sha1": "218989d4e0fc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0003c964",
       "binary": "ES1XGO",
       "type": "function",
@@ -10776,6 +12291,36 @@
       }
     },
     {
+      "address": "0003dc58",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundDetect_FindDevice",
+      "description": "The same statements as ES1GO's SoundDetect_FindDevice (000422c9) in different code.",
+      "source": "ES1XGO decompile at 0003dc58, against ES1GO's at 000422c9",
+      "verified": {
+        "bytes": "0003dc58+121",
+        "sha1": "fc633b209707",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003dcd4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundDetect_FindFirst",
+      "description": "The same statements as ES1GO's SoundDetect_FindFirst (0004235a) in different code.",
+      "source": "ES1XGO decompile at 0003dcd4, against ES1GO's at 0004235a",
+      "verified": {
+        "bytes": "0003dcd4+115",
+        "sha1": "71b6b2ffa23f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0003dd6c",
       "binary": "ES1XGO",
       "type": "function",
@@ -10831,6 +12376,21 @@
       "verified": {
         "bytes": "0003e2e4+373",
         "sha1": "066dc3ccf35a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003e490",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundManager_CountObjects",
+      "description": "The same statements as ES1GO's SoundManager_CountObjects (00042bc3) in different code.",
+      "source": "ES1XGO decompile at 0003e490, against ES1GO's at 00042bc3",
+      "verified": {
+        "bytes": "0003e490+63",
+        "sha1": "13504eb1e1a8",
         "scope": "body",
         "via": "decompile"
       }
@@ -10899,6 +12459,111 @@
       }
     },
     {
+      "address": "0003ef78",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundObject_SetPlacedVolume",
+      "description": "The same statements as ES1GO's SoundObject_SetPlacedVolume (00043bbd) in different code.",
+      "source": "ES1XGO decompile at 0003ef78, against ES1GO's at 00043bbd",
+      "verified": {
+        "bytes": "0003ef78+7",
+        "sha1": "74c72f515644",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003ef98",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundObject_Stop",
+      "description": "(sound), callee-cleaned (RET 4): an empty frame, where ES1GO's SoundObject_Stop (00043be2) also loads its arguments into registers. Slot +0x14 of the sound object's vtable 0007a38e.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#the-copies; ES1XGO disassembly at 0003ef98, against ES1GO's at 00043be2",
+      "verified": {
+        "bytes": "0003ef98+7",
+        "sha1": "066f9edb7e69",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0003efa0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "medium",
+      "name": "maybe_SoundObject_Resume",
+      "description": "(sound), callee-cleaned (RET 4): an empty frame, where ES1GO's maybe_SoundObject_Resume (00043bec) also loads its arguments into registers. Slot +0x18 of the sound object's vtable 0007a38e.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#the-copies; ES1XGO disassembly at 0003efa0, against ES1GO's at 00043bec",
+      "verified": {
+        "bytes": "0003efa0+7",
+        "sha1": "066f9edb7e69",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0003efa8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "medium",
+      "name": "maybe_SoundObject_Pause",
+      "description": "(sound), callee-cleaned (RET 4): an empty frame, where ES1GO's maybe_SoundObject_Pause (00043bf6) also loads its arguments into registers. Slot +0x1c of the sound object's vtable 0007a38e.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#the-copies; ES1XGO disassembly at 0003efa8, against ES1GO's at 00043bf6",
+      "verified": {
+        "bytes": "0003efa8+7",
+        "sha1": "066f9edb7e69",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0003efb0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "medium",
+      "name": "maybe_SoundObject_SetPitch",
+      "description": "(sound, pitch), callee-cleaned (RET 8): an empty frame, where ES1GO's maybe_SoundObject_SetPitch (00043c00) also loads its arguments into registers. Slot +0x20 of the sound object's vtable 0007a38e and of the MIDI sound's 0007a3d4.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#the-copies; ES1XGO disassembly at 0003efb0, against ES1GO's at 00043c00",
+      "verified": {
+        "bytes": "0003efb0+7",
+        "sha1": "74c72f515644",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0003efb8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundObject_SetStartWord10",
+      "description": "(sound, value), callee-cleaned (RET 8): an empty frame, where ES1GO's SoundObject_SetStartWord10 (00043c0d) also loads its arguments into registers. Slot +0x24 of the sound object's vtable 0007a38e and of the MIDI sound's 0007a3d4.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#the-copies; ES1XGO disassembly at 0003efb8, against ES1GO's at 00043c0d",
+      "verified": {
+        "bytes": "0003efb8+7",
+        "sha1": "74c72f515644",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0003efc0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundObject_SetVolume",
+      "description": "The same statements as ES1GO's SoundObject_SetVolume (00043c1b) in different code.",
+      "source": "ES1XGO decompile at 0003efc0, against ES1GO's at 00043c1b",
+      "verified": {
+        "bytes": "0003efc0+7",
+        "sha1": "74c72f515644",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0003efd4",
       "binary": "ES1XGO",
       "type": "function",
@@ -10939,6 +12604,21 @@
       "verified": {
         "bytes": "0003f0f4+820",
         "sha1": "cc72e46ee0c0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003f428",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "medium",
+      "name": "maybe_SoundObject_SetBranchCallback",
+      "description": "The same statements as ES1GO's maybe_SoundObject_SetBranchCallback (00044087) in different code.",
+      "source": "ES1XGO decompile at 0003f428, against ES1GO's at 00044087",
+      "verified": {
+        "bytes": "0003f428+32",
+        "sha1": "43a059c878b6",
         "scope": "body",
         "via": "decompile"
       }
@@ -11004,6 +12684,21 @@
       }
     },
     {
+      "address": "0003f7a8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MidiSound_SetPlacedVolume",
+      "description": "The same statements as ES1GO's MidiSound_SetPlacedVolume (0004445f) in different code.",
+      "source": "ES1XGO decompile at 0003f7a8, against ES1GO's at 0004445f",
+      "verified": {
+        "bytes": "0003f7a8+7",
+        "sha1": "74c72f515644",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0003f7b0",
       "binary": "ES1XGO",
       "type": "function",
@@ -11014,6 +12709,36 @@
       "verified": {
         "bytes": "0003f7b0+106",
         "sha1": "e7750c4b0e85",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003f81c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "medium",
+      "name": "maybe_DigiSound_Resume",
+      "description": "(sound), callee-cleaned (RET 4): an empty frame, where ES1GO's maybe_DigiSound_Resume (000444e8) also loads its arguments into registers. Slot +0x18 of the digital sound's vtable 0007a434.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#the-copies; ES1XGO disassembly at 0003f81c, against ES1GO's at 000444e8",
+      "verified": {
+        "bytes": "0003f81c+7",
+        "sha1": "066f9edb7e69",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0003f870",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "medium",
+      "name": "maybe_DigiSound_SetPitch",
+      "description": "The same statements as ES1GO's maybe_DigiSound_SetPitch (0004454c) in different code.",
+      "source": "ES1XGO decompile at 0003f870, against ES1GO's at 0004454c",
+      "verified": {
+        "bytes": "0003f870+61",
+        "sha1": "5acd0033057e",
         "scope": "body",
         "via": "decompile"
       }
@@ -11041,6 +12766,21 @@
       "name": "DigiSound_Play",
       "description": "(object): ES1GO's DigiSound_Play (000446ab), the same statements in different code (its decompile shows the placed sound's flags 0x4300 as a label, and stores -1 at +0x04 on a failed start where the base copies +0x19, also -1): makes room when more than 30 voices are busy, loads the sample with SoundObject_LoadSample (0003f0f4), returning 0 when that fails, and starts it, keeping the voice at +0x19.",
       "source": "Herculan/docs/es1/sound/sound-manager.md#the-expansions-shell-copy; es2_naming.py diff ES1GO 000446ab ES1XGO 0003f9b0"
+    },
+    {
+      "address": "0003fc34",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DigiSound_GetVoiceStatus",
+      "description": "The same statements as ES1GO's DigiSound_GetVoiceStatus (0004499a) in different code.",
+      "source": "ES1XGO decompile at 0003fc34, against ES1GO's at 0004499a",
+      "verified": {
+        "bytes": "0003fc34+61",
+        "sha1": "dbf592d65eac",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "0003fd04",
@@ -11083,6 +12823,21 @@
       "verified": {
         "bytes": "0003fe76+532",
         "sha1": "3a7b932ba23e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004008a",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Rect_CopyCtorMenuHandlersCopy",
+      "description": "The code of ES1GO's Rect_CopyCtorMenuHandlersCopy (0002daa1), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004008a, against ES1GO's at 0002daa1",
+      "verified": {
+        "bytes": "0004008a+46",
+        "sha1": "8a739af3df35",
         "scope": "body",
         "via": "decompile"
       }
@@ -11158,6 +12913,21 @@
       "verified": {
         "bytes": "000408f0+328",
         "sha1": "dacf79ad3b16",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00040a64",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "medium",
+      "name": "maybe_SncList_Dtor",
+      "description": "The same statements as ES1GO's maybe_SncList_Dtor (00045758) in different code.",
+      "source": "ES1XGO decompile at 00040a64, against ES1GO's at 00045758",
+      "verified": {
+        "bytes": "00040a64+102",
+        "sha1": "239b3d0af616",
         "scope": "body",
         "via": "decompile"
       }
@@ -11508,6 +13278,21 @@
       }
     },
     {
+      "address": "00041ce8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ttm_DebugStatus",
+      "description": "The same statements as ES1GO's Ttm_DebugStatus (00046a9d) in different code.",
+      "source": "ES1XGO decompile at 00041ce8, against ES1GO's at 00046a9d",
+      "verified": {
+        "bytes": "00041ce8+263",
+        "sha1": "9dce7b66752e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00041e1c",
       "binary": "ES1XGO",
       "type": "function",
@@ -11520,6 +13305,51 @@
         "sha1": "46ee572010fa",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00041fa0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLBase_Dtor",
+      "description": "(object, flags), callee-cleaned, slot +0x1c of the vtable 0007aa36: stores 0007aa36 and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLBase_Dtor (00046d4f) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#loading; ES1XGO disassembly at 00041fa0, against ES1GO's at 00046d4f",
+      "verified": {
+        "bytes": "00041fa0+34",
+        "sha1": "14a406f6c652",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00041fc4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRegion_Dtor",
+      "description": "(region, flags), callee-cleaned, slot +0x1c of the vtable 0007aa68: stores 0007aa68 then 0007aa36 and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRegion_Dtor (00046d7b) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#loading; ES1XGO disassembly at 00041fc4, against ES1GO's at 00046d7b",
+      "verified": {
+        "bytes": "00041fc4+40",
+        "sha1": "3da969d1a0e3",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00041fec",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRectangleRegion_Dtor",
+      "description": "(region, flags), callee-cleaned, slot +0x1c of the vtable 0007aaa0: stores 0007aaa0, 0007aa68 then 0007aa36 and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRectangleRegion_Dtor (00046dc4) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#loading; ES1XGO disassembly at 00041fec, against ES1GO's at 00046dc4",
+      "verified": {
+        "bytes": "00041fec+46",
+        "sha1": "6c7141abbfa5",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -11868,6 +13698,36 @@
       }
     },
     {
+      "address": "00045828",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Stream_FindTag",
+      "description": "The same statements as ES1GO's Stream_FindTag (0004b658) in different code.",
+      "source": "Herculan/docs/es1/formats/eng-mission-text.md#reading-a-block",
+      "verified": {
+        "bytes": "00045828+128",
+        "sha1": "a5823a0289ea",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000458a8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Stream_FindNthTag",
+      "description": "The same statements as ES1GO's Stream_FindNthTag (0004b6d6) in different code.",
+      "source": "Herculan/docs/es1/formats/eng-mission-text.md#reading-a-block",
+      "verified": {
+        "bytes": "000458a8+65",
+        "sha1": "b9063bb16bd0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000458ec",
       "binary": "ES1XGO",
       "type": "function",
@@ -11908,6 +13768,21 @@
       "verified": {
         "bytes": "000459ac+61",
         "sha1": "31144b6a77cb",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000459ec",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Resource_LoadPath",
+      "description": "The same statements as ES1GO's Resource_LoadPath (0004b823) in different code.",
+      "source": "ES1XGO decompile at 000459ec, against ES1GO's at 0004b823",
+      "verified": {
+        "bytes": "000459ec+61",
+        "sha1": "4022198bac6c",
         "scope": "body",
         "via": "decompile"
       }
@@ -12138,6 +14013,66 @@
       }
     },
     {
+      "address": "000472ec",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "VolumeGroup_Ctor",
+      "description": "ES1GO's VolumeGroup_Ctor (0004d82c) for a group of 30 volumes in place of 10: allocates 0x79 bytes when this is null, clears the 30 volume pointers at +0 and the count byte, which is +0x78.",
+      "source": "ES1XGO decompile at 000472ec, against ES1GO's at 0004d82c",
+      "verified": {
+        "bytes": "000472ec+87",
+        "sha1": "c8669ae3844b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047448",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "VolumeGroup_SetGroup",
+      "description": "ES1GO's VolumeGroup_SetGroup (0004d98f) for a group of 30 volumes in place of 10: returns before the scans when the count byte +0x78 is 30.",
+      "source": "ES1XGO decompile at 00047448, against ES1GO's at 0004d98f",
+      "verified": {
+        "bytes": "00047448+589",
+        "sha1": "2d1c4434593e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047714",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "VolumeGroup_AddVolume",
+      "description": "The same statements as ES1GO's VolumeGroup_AddVolume (0004dc5b) in different code, the count byte being +0x78.",
+      "source": "ES1XGO decompile at 00047714, against ES1GO's at 0004dc5b",
+      "verified": {
+        "bytes": "00047714+123",
+        "sha1": "df564113da48",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047828",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "VolumeGroup_FindEntry",
+      "description": "The same statements as ES1GO's VolumeGroup_FindEntry (0004dd96) in different code, the count byte being +0x78.",
+      "source": "ES1XGO decompile at 00047828, against ES1GO's at 0004dd96",
+      "verified": {
+        "bytes": "00047828+87",
+        "sha1": "4c24ea7cbb33",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000478fa",
       "binary": "ES1XGO",
       "type": "function",
@@ -12150,6 +14085,45 @@
         "sha1": "ae013fb704d2",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00047970",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "PlayerInputBlock_StaticInit",
+      "description": "The code of ES1GO's PlayerInputBlock_StaticInit (0004deb0), relocated operands aside.",
+      "source": "ES1XGO decompile at 00047970, against ES1GO's at 0004deb0",
+      "verified": {
+        "bytes": "00047970+76",
+        "sha1": "e3b005d606e9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047a01",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "___faterr",
+      "description": "Symantec C++ runtime. The code of ES1GO's ___faterr (0004df41), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification; ES1XGO disassembly at 00047a01, against ES1GO's at 0004df41"
+    },
+    {
+      "address": "00047a84",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRStream_CtorDefault",
+      "description": "(this), callee-cleaned: the default constructor. The code of ES1GO's FileRStream_CtorDefault (00052a20), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-file-classes; ES1XGO disassembly at 00047a84, against ES1GO's at 00052a20",
+      "verified": {
+        "bytes": "00047a84+60",
+        "sha1": "e8cd9dccb5fb",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -12183,6 +14157,21 @@
       }
     },
     {
+      "address": "00047b8c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRStream_GetCapabilities",
+      "description": "The code of ES1GO's FileRStream_GetCapabilities (00052b28), relocated operands aside.",
+      "source": "ES1XGO decompile at 00047b8c, against ES1GO's at 00052b28",
+      "verified": {
+        "bytes": "00047b8c+46",
+        "sha1": "80b5d54ed6f9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00047c00",
       "binary": "ES1XGO",
       "type": "function",
@@ -12193,6 +14182,66 @@
       "verified": {
         "bytes": "00047c00+71",
         "sha1": "0a0e513cdc4a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047c8c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRStream_Tell",
+      "description": "The code of ES1GO's FileRStream_Tell (00052c28), relocated operands aside.",
+      "source": "ES1XGO decompile at 00047c8c, against ES1GO's at 00052c28",
+      "verified": {
+        "bytes": "00047c8c+30",
+        "sha1": "f380be1d809f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047cac",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRStream_Seek",
+      "description": "The code of ES1GO's FileRStream_Seek (00052c48), relocated operands aside.",
+      "source": "ES1XGO decompile at 00047cac, against ES1GO's at 00052c48",
+      "verified": {
+        "bytes": "00047cac+72",
+        "sha1": "9d9c92962f50",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047d4c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRStream_Flush",
+      "description": "Slot +0x14 of the vtable 0007bc36, entered through the padding at 00047d4a: MOV AL,1; RET 4. The code of ES1GO's FileRStream_Flush (00052ce8), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-file-classes; ES1XGO disassembly at 00047d4c, against ES1GO's at 00052ce8",
+      "verified": {
+        "bytes": "00047d4c+5",
+        "sha1": "2727bae5f3a5",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00047d7c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRStream_Write",
+      "description": "The code of ES1GO's FileRStream_Write (00052d18), relocated operands aside.",
+      "source": "ES1XGO decompile at 00047d7c, against ES1GO's at 00052d18",
+      "verified": {
+        "bytes": "00047d7c+20",
+        "sha1": "e73ab05fba99",
         "scope": "body",
         "via": "decompile"
       }
@@ -12252,6 +14301,51 @@
       }
     },
     {
+      "address": "00047ec8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MonoScreen_Ctor",
+      "description": "The code of ES1GO's MonoScreen_Ctor (0004f7b0), relocated operands aside.",
+      "source": "ES1XGO decompile at 00047ec8, against ES1GO's at 0004f7b0",
+      "verified": {
+        "bytes": "00047ec8+54",
+        "sha1": "f0c314708126",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047f54",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mono_WriteChar",
+      "description": "The code of ES1GO's Mono_WriteChar (0004f83c), relocated operands aside.",
+      "source": "ES1XGO decompile at 00047f54, against ES1GO's at 0004f83c",
+      "verified": {
+        "bytes": "00047f54+88",
+        "sha1": "fcee8927e614",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047fac",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mono_WriteText",
+      "description": "The code of ES1GO's Mono_WriteText (0004f894), relocated operands aside.",
+      "source": "ES1XGO decompile at 00047fac, against ES1GO's at 0004f894",
+      "verified": {
+        "bytes": "00047fac+109",
+        "sha1": "c32f41cc1908",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0004801c",
       "binary": "ES1XGO",
       "type": "function",
@@ -12279,6 +14373,21 @@
         "sha1": "fa4836032d85",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "000481a8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mono_ShowCursor",
+      "description": "(show), callee-cleaned: while the bytes 00093934 and 00093935 share a set bit, maybe_MonoCrtc_ShowCursor (0005f707) when show is non-zero, else maybe_MonoCrtc_HideCursor (0005f6f8). No reference found by es2_xref. The code of ES1GO's Mono_ShowCursor (0004fa90), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/debug-monitor.md#writing-to-it; ES1XGO disassembly at 000481a8, against ES1GO's at 0004fa90",
+      "verified": {
+        "bytes": "000481a8+40",
+        "sha1": "4b5aac473c6c",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -12447,6 +14556,99 @@
       }
     },
     {
+      "address": "00048e94",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "__DCMP",
+      "description": "The code of ES1GO's __DCMP (0005b9d4), relocated operands aside.",
+      "source": "ES1XGO decompile at 00048e94, against ES1GO's at 0005b9d4",
+      "verified": {
+        "bytes": "00048e94+178",
+        "sha1": "091c98993035",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00048f95",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "__DSUB",
+      "description": "The code of ES1GO's __DSUB (0005bad5), relocated operands aside.",
+      "source": "ES1XGO decompile at 00048f95, against ES1GO's at 0005bad5",
+      "verified": {
+        "bytes": "00048f95+47",
+        "sha1": "555bc6678ef8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00048fc4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "__DADD",
+      "description": "The code of ES1GO's __DADD (0005bb04), relocated operands aside.",
+      "source": "ES1XGO decompile at 00048fc4, against ES1GO's at 0005bb04",
+      "verified": {
+        "bytes": "00048fc4+37",
+        "sha1": "284678b08ce1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000491de",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "__DDIV",
+      "description": "Symantec C++ runtime. The code of ES1GO's __DDIV (0005bd1e), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification; ES1XGO disassembly at 000491de, against ES1GO's at 0005bd1e"
+    },
+    {
+      "address": "000493c4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "__DMUL",
+      "description": "Symantec C++ runtime. The code of ES1GO's __DMUL (0005bf04), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification; ES1XGO disassembly at 000493c4, against ES1GO's at 0005bf04"
+    },
+    {
+      "address": "00049591",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "__LNGDBL",
+      "description": "The code of ES1GO's __LNGDBL (0005c0d1), relocated operands aside.",
+      "source": "ES1XGO decompile at 00049591, against ES1GO's at 0005c0d1",
+      "verified": {
+        "bytes": "00049591+51",
+        "sha1": "be0ea38842b5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004962c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "__DBLLNG",
+      "description": "The code of ES1GO's __DBLLNG (0005c16c), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004962c, against ES1GO's at 0005c16c",
+      "verified": {
+        "bytes": "0004962c+41",
+        "sha1": "5e0d31b6a8b5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00049b28",
       "binary": "ES1XGO",
       "type": "function",
@@ -12477,6 +14679,51 @@
       }
     },
     {
+      "address": "00049b78",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "dos_getdiskfreespace",
+      "description": "The code of ES1GO's dos_getdiskfreespace (0005d538), relocated operands aside.",
+      "source": "ES1XGO decompile at 00049b78, against ES1GO's at 0005d538",
+      "verified": {
+        "bytes": "00049b78+40",
+        "sha1": "ba3647c71f37",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00049bec",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "fprintf",
+      "description": "The code of ES1GO's fprintf (0004e140), relocated operands aside.",
+      "source": "ES1XGO decompile at 00049bec, against ES1GO's at 0004e140",
+      "verified": {
+        "bytes": "00049bec+23",
+        "sha1": "e7296922c645",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00049c03",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "vfprintf",
+      "description": "The code of ES1GO's vfprintf (0004e157), relocated operands aside.",
+      "source": "ES1XGO decompile at 00049c03, against ES1GO's at 0004e157",
+      "verified": {
+        "bytes": "00049c03+27",
+        "sha1": "ac123db856b4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00049c1e",
       "binary": "ES1XGO",
       "type": "function",
@@ -12489,6 +14736,21 @@
         "sha1": "bea2b31b34cf",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "00049c32",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "vprintf",
+      "description": "The code of ES1GO's vprintf (0004e186), relocated operands aside.",
+      "source": "ES1XGO decompile at 00049c32, against ES1GO's at 0004e186",
+      "verified": {
+        "bytes": "00049c32+59",
+        "sha1": "734a1c680f29",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -12549,6 +14811,51 @@
         "sha1": "5bf68e1ad819",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "0004a61b",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "getlong",
+      "description": "The code of ES1GO's getlong (0004eb6f), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004a61b, against ES1GO's at 0004eb6f",
+      "verified": {
+        "bytes": "0004a61b+43",
+        "sha1": "9f7814418cd2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004a71c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "fputc",
+      "description": "The code of ES1GO's fputc (0004e068), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004a71c, against ES1GO's at 0004e068",
+      "verified": {
+        "bytes": "0004a71c+13",
+        "sha1": "f0aef9c1318b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004a774",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "fgetc",
+      "description": "The code of ES1GO's fgetc (0004e0c0), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004a774, against ES1GO's at 0004e0c0",
+      "verified": {
+        "bytes": "0004a774+69",
+        "sha1": "f07351c48a90",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -12657,6 +14964,51 @@
       }
     },
     {
+      "address": "0004ba84",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLFont_Construct",
+      "description": "The code of ES1GO's GLFont_Construct (00066634), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004ba84, against ES1GO's at 00066634",
+      "verified": {
+        "bytes": "0004ba84+129",
+        "sha1": "9c5411ba495c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004bb3c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLFont_GetStreamSize",
+      "description": "The code of ES1GO's GLFont_GetStreamSize (000666ec), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004bb3c, against ES1GO's at 000666ec",
+      "verified": {
+        "bytes": "0004bb3c+77",
+        "sha1": "ad66f90b0a86",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004bb8c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLFont_GetMemorySize",
+      "description": "The code of ES1GO's GLFont_GetMemorySize (0006673c), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004bb8c, against ES1GO's at 0006673c",
+      "verified": {
+        "bytes": "0004bb8c+77",
+        "sha1": "07b27a5ad66c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0004bbdc",
       "binary": "ES1XGO",
       "type": "function",
@@ -12712,6 +15064,36 @@
       "verified": {
         "bytes": "0004c090+67",
         "sha1": "8cde6de1a178",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004c0d3",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "__vec_ctor",
+      "description": "The code of ES1GO's __vec_ctor (000554bf), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004c0d3, against ES1GO's at 000554bf",
+      "verified": {
+        "bytes": "0004c0d3+50",
+        "sha1": "215e134e2e1e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004c105",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "__vec_dtor",
+      "description": "The code of ES1GO's __vec_dtor (000554f1), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004c105, against ES1GO's at 000554f1",
+      "verified": {
+        "bytes": "0004c105+52",
+        "sha1": "8e513f96d2a8",
         "scope": "body",
         "via": "decompile"
       }
@@ -12807,6 +15189,21 @@
       }
     },
     {
+      "address": "0004d07d",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mouse_Reset",
+      "description": "The code of ES1GO's Mouse_Reset (00050fe6), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-mouse-driver; ES1XGO disassembly at 0004d07d, against ES1GO's at 00050fe6",
+      "verified": {
+        "bytes": "0004d07d+15",
+        "sha1": "43bf68d6973c",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "0004d202",
       "binary": "ES1XGO",
       "type": "function",
@@ -12834,6 +15231,21 @@
         "sha1": "d75dde2298a9",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "0004d25d",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mouse_ResetThunk",
+      "description": "No arguments, frameless: calls Mouse_Reset (0004d07d). Its address is stored at 000575bb, in DVMouse_Ctor (000574d8). The code of ES1GO's Mouse_ResetThunk (000511c6), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-mouse-driver; ES1XGO disassembly at 0004d25d, against ES1GO's at 000511c6",
+      "verified": {
+        "bytes": "0004d25d+6",
+        "sha1": "211809a31c50",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -12957,6 +15369,21 @@
       }
     },
     {
+      "address": "0004e91c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileWStream_Flush",
+      "description": "Slot +0x14 of the vtable 0007f0ae, entered through the padding at 0004e91a: MOV AL,1; RET 4. The code of ES1GO's FileWStream_Flush (0005306c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-file-classes; ES1XGO disassembly at 0004e91c, against ES1GO's at 0005306c",
+      "verified": {
+        "bytes": "0004e91c+5",
+        "sha1": "2727bae5f3a5",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "0004e9a8",
       "binary": "ES1XGO",
       "type": "function",
@@ -13002,6 +15429,96 @@
       }
     },
     {
+      "address": "0004eea4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSContext_Dtor",
+      "description": "(context, flags), callee-cleaned: the statements of ES1GO's TSContext_Dtor (000535f4).",
+      "source": "ES1XGO decompile at 0004eea4, against ES1GO's at 000535f4",
+      "verified": {
+        "bytes": "0004eea4+40",
+        "sha1": "9f5d142ca3b1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004f084",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSBase_Dtor",
+      "description": "(this, flags), callee-cleaned: the statements of ES1GO's TSBase_Dtor (000537d4), storing the root vtable 0007f14a. Slot +0x1c of the root class's vtable copies 0007f14a, 00080656, 0008070e, 0008464a, 0008c8b2 and 0008cbde, whose slot +4 is TSBase_GetClassTag (00061bc0); no region vtable holds it.",
+      "source": "ES1XGO decompile and disassembly at 0004f084, against ES1GO's at 000537d4",
+      "verified": {
+        "bytes": "0004f084+39",
+        "sha1": "b300f323cd38",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0004f0ac",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSBase_Render",
+      "description": "(object), frameless: RET 4. Slot +0x20 of the vtables 00080656, 0008070e, 0008464a, 0008c8b2, 0008c90a and 0008cbde, and of TSPartBase's 0008073a, 00084676 and 0008cc0a. The code of ES1GO's TSBase_Render (000537fc), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 0004f0ac, against ES1GO's at 000537fc",
+      "verified": {
+        "bytes": "0004f0ac+3",
+        "sha1": "6d2a7422bc83",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0004fc00",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Poly_ProjectShapeVertices",
+      "description": "The code of ES1GO's Poly_ProjectShapeVertices (00054350), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004fc00, against ES1GO's at 00054350",
+      "verified": {
+        "bytes": "0004fc00+333",
+        "sha1": "8bc75e9e45fc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004fd50",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Poly_ProjectIndexedVertices",
+      "description": "The code of ES1GO's Poly_ProjectIndexedVertices (000544a0), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004fd50, against ES1GO's at 000544a0",
+      "verified": {
+        "bytes": "0004fd50+662",
+        "sha1": "943686ba59c9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004ffe8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Poly_ProjectViewVertices",
+      "description": "The code of ES1GO's Poly_ProjectViewVertices (00054738), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004ffe8, against ES1GO's at 00054738",
+      "verified": {
+        "bytes": "0004ffe8+656",
+        "sha1": "cd5387b92e58",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00050278",
       "binary": "ES1XGO",
       "type": "function",
@@ -13012,6 +15529,36 @@
       "verified": {
         "bytes": "00050278+451",
         "sha1": "1748b9491b64",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "000508c4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "PolyFill_Fill",
+      "description": "The code of ES1GO's PolyFill_Fill (00055014), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md; ES1XGO disassembly at 000508c4, against ES1GO's at 00055014",
+      "verified": {
+        "bytes": "000508c4+85",
+        "sha1": "69dd1ad91242",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "000509e4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "PolyFill_Fill_Thunk",
+      "description": "No arguments, no frame: calls PolyFill_Fill (000508c4) and returns. No reference found by es2_xref. The code of ES1GO's PolyFill_Fill_Thunk (00055134), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md; ES1XGO disassembly at 000509e4, against ES1GO's at 00055134",
+      "verified": {
+        "bytes": "000509e4+6",
+        "sha1": "28bef6b659d1",
         "scope": "body",
         "via": "disasm"
       }
@@ -13092,6 +15639,246 @@
       }
     },
     {
+      "address": "00051c74",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Pit_SetDivisor",
+      "description": "The code of ES1GO's Pit_SetDivisor (0005640c), relocated operands aside.",
+      "source": "ES1XGO decompile at 00051c74, against ES1GO's at 0005640c",
+      "verified": {
+        "bytes": "00051c74+54",
+        "sha1": "22b589b33588",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00051caa",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Pit_InstallHandler",
+      "description": "The same statements as ES1GO's Pit_InstallHandler (00056442) in different code, passing Pit_TimerInterrupt (00051e79) to INT 21h in EDX; Pit_Timer is 0007f374.",
+      "source": "Herculan/docs/es1/simulation/timer.md#the-interrupt--pit_timerinterrupt-0006d391; ES1XGO decompile and disassembly at 00051caa, against ES1GO's at 00056442",
+      "verified": {
+        "bytes": "00051caa+133",
+        "sha1": "6f0a28f6d0aa",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00051d2f",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Pit_RemoveHandler",
+      "description": "The same statements as ES1GO's Pit_RemoveHandler (000564c7) in different code; Pit_Timer is 0007f374.",
+      "source": "Herculan/docs/es1/simulation/timer.md#the-interrupt--pit_timerinterrupt-0006d391; ES1XGO decompile at 00051d2f, against ES1GO's at 000564c7",
+      "verified": {
+        "bytes": "00051d2f+66",
+        "sha1": "ccc39e5968ec",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00051dbf",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Timer_AddDelayedCallback",
+      "description": "The code of ES1GO's Timer_AddDelayedCallback (00056557), relocated operands aside.",
+      "source": "ES1XGO decompile at 00051dbf, against ES1GO's at 00056557",
+      "verified": {
+        "bytes": "00051dbf+96",
+        "sha1": "cf1ad9d2dcd5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00051e79",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Pit_TimerInterrupt",
+      "description": "Interrupt 8's handler, which Pit_InstallHandler (00051caa) installs. Unlike ES1GO's Pit_TimerInterrupt (00056611) it sends the end of interrupt on entry, every time, as ES1DBSIM's Pit_TimerInterrupt (0006d391) does; returns at once when the re-entry count 0007f386 is not 0; and runs the slots with interrupts on, adding 1 to the interrupt count 00080394. The slots are the same: the countdown 00080390 lowered while above 0, the periodic slots of the mask 00080398 (callback 000803a0, counter 00080420, period 000804a0), and the delayed slots of the mask 0008039c. Then it adds the divisor 0007f378 to the accumulator 0007f37a and, when the 16-bit sum carries, jumps to the saved protected-mode handler (0007f37c), otherwise returns with IRETD.",
+      "source": "Herculan/docs/es1/simulation/timer.md#the-interrupt--pit_timerinterrupt-0006d391; ES1XGO disassembly at 00051e79, against ES1GO's at 00056611",
+      "verified": {
+        "bytes": "00051e79+286",
+        "sha1": "9df729092279",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0005223c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ANSequence_PrevFrame",
+      "description": "(sequence, frame), frameless, callee-cleaned: frame - 1, or 0 for frame 0. No reference found by es2_xref. The code of ES1GO's ANSequence_PrevFrame (0005690c), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/dts-node-posing.md; ES1XGO disassembly at 0005223c, against ES1GO's at 0005690c",
+      "verified": {
+        "bytes": "0005223c+24",
+        "sha1": "49f9915b15af",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00052254",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ANSequence_FrameShortOfTarget",
+      "description": "(sequence, offset, target, frame), frameless, callee-cleaned: 1 when frame < target, or frame == target and offset is 0, otherwise 0. No reference found by es2_xref. The code of ES1GO's ANSequence_FrameShortOfTarget (00056924), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/dts-node-posing.md; ES1XGO disassembly at 00052254, against ES1GO's at 00056924",
+      "verified": {
+        "bytes": "00052254+38",
+        "sha1": "91508f841f56",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0005227c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ANSequence_FrameShortOfTargetBackward",
+      "description": "(sequence, offset, target, frame), frameless, callee-cleaned: 1 when frame > target, or frame == target and offset is 0, otherwise 0. No reference found by es2_xref. The code of ES1GO's ANSequence_FrameShortOfTargetBackward (0005694c), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/dts-node-posing.md; ES1XGO disassembly at 0005227c, against ES1GO's at 0005694c",
+      "verified": {
+        "bytes": "0005227c+38",
+        "sha1": "b68efb3d21e3",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "000522f4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ANCyclicSequence_FrameShortOfTarget_Always",
+      "description": "Frameless, callee-cleaned (RET 0x10): returns 1 in AX. No reference found by es2_xref. The code of ES1GO's ANCyclicSequence_FrameShortOfTarget_Always (000569c4), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/dts-node-posing.md; ES1XGO disassembly at 000522f4, against ES1GO's at 000569c4",
+      "verified": {
+        "bytes": "000522f4+7",
+        "sha1": "bc4f58256b05",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "000522fc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ANCyclicSequence_FrameShortOfTargetBackward_Always",
+      "description": "Frameless, callee-cleaned (RET 0x10): returns 1 in AX. No reference found by es2_xref. The code of ES1GO's ANCyclicSequence_FrameShortOfTargetBackward_Always (000569cc), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/dts-node-posing.md; ES1XGO disassembly at 000522fc, against ES1GO's at 000569cc",
+      "verified": {
+        "bytes": "000522fc+7",
+        "sha1": "bc4f58256b05",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00054790",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSShape_GetClassTag",
+      "description": "(object), frameless, callee-cleaned: returns the class tag 0x140008. The code of ES1GO's TSShape_GetClassTag (00058e60), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 00054790, against ES1GO's at 00058e60",
+      "verified": {
+        "bytes": "00054790+8",
+        "sha1": "a3dc07ed4c10",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00054c08",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShapeInst_BindNodeTransformArray",
+      "description": "The code of ES1GO's ShapeInst_BindNodeTransformArray (000592d8), relocated operands aside.",
+      "source": "ES1XGO decompile at 00054c08, against ES1GO's at 000592d8",
+      "verified": {
+        "bytes": "00054c08+64",
+        "sha1": "b78fb3334d7e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00054c64",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShapeNode_InstallTransform",
+      "description": "The code of ES1GO's ShapeNode_InstallTransform (00059334), relocated operands aside.",
+      "source": "ES1XGO decompile at 00054c64, against ES1GO's at 00059334",
+      "verified": {
+        "bytes": "00054c64+221",
+        "sha1": "54de88c3b59b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00054d6c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSPartBase_FindPartSlot",
+      "description": "(part, id), frameless, callee-cleaned: returns 0. Slot +0x28 of the vtables 0008073a, 00084676, 000846e6, 0008cc0a, 0008cc3e and 0008cc72. The code of ES1GO's TSPartBase_FindPartSlot (0005943c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 00054d6c, against ES1GO's at 0005943c",
+      "verified": {
+        "bytes": "00054d6c+5",
+        "sha1": "74c0ade21c13",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "000553b8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSDetailPart_SetSizeScale",
+      "description": "(scale), frameless: stores the word scale at 0008079e. No reference found by es2_xref. The code of ES1GO's TSDetailPart_SetSizeScale (00059a88), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/map.md#the-shapes; ES1XGO disassembly at 000553b8, against ES1GO's at 00059a88",
+      "verified": {
+        "bytes": "000553b8+14",
+        "sha1": "c91403f8d840",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "000553c8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSDetailPart_SetSizeCap",
+      "description": "(cap), frameless: stores the word cap at 000807a0. No reference found by es2_xref. The code of ES1GO's TSDetailPart_SetSizeCap (00059a98), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/map.md#the-shapes; ES1XGO disassembly at 000553c8, against ES1GO's at 00059a98",
+      "verified": {
+        "bytes": "000553c8+14",
+        "sha1": "0ee56e7c8489",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "000553d8",
       "binary": "ES1XGO",
       "type": "function",
@@ -13158,7 +15945,13 @@
       "confidence": "high",
       "name": "getenv",
       "description": "Symantec C++ runtime `getenv`, from `getenv.ASM`: Symantec C++ 6.1's library code for it matches here whole, relocated operands masked, and the search over the image finds it at this address only. The match covers 62 bytes from here. The code of ES1GO's getenv (0005aa14), relocated operands aside.",
-      "source": "Herculan/docs/es1/formats/compiler.md#identification"
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "00056154+62",
+        "sha1": "eed3756c0109",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "00056224",
@@ -13218,6 +16011,21 @@
         "sha1": "0e413ed82738",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00056458",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRWStream_Flush",
+      "description": "Slot +0x14 of the vtable 000808d6, entered through the padding at 00056456: MOV AL,1; RET 4. The code of ES1GO's FileRWStream_Flush (0005ad18), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-file-classes; ES1XGO disassembly at 00056458, against ES1GO's at 0005ad18",
+      "verified": {
+        "bytes": "00056458+5",
+        "sha1": "2727bae5f3a5",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -13296,6 +16104,36 @@
       }
     },
     {
+      "address": "000574d8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DVMouse_Ctor",
+      "description": "The same statements as ES1GO's DVMouse_Ctor (0005cff8) in different code.",
+      "source": "ES1XGO decompile at 000574d8, against ES1GO's at 0005cff8",
+      "verified": {
+        "bytes": "000574d8+260",
+        "sha1": "cdfeb792c6de",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000575dc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DVMouse_AssertHook",
+      "description": "Frameless, callee-cleaned: calls Mouse_Reset (0004d07d). Its address is stored at 000575c8, in DVMouse_Ctor (000574d8). The code of ES1GO's DVMouse_AssertHook (0005d0fc), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-mouse-driver; ES1XGO disassembly at 000575dc, against ES1GO's at 0005d0fc",
+      "verified": {
+        "bytes": "000575dc+8",
+        "sha1": "a23b3310d87b",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "00057784",
       "binary": "ES1XGO",
       "type": "function",
@@ -13308,6 +16146,36 @@
         "sha1": "8c726af853f7",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00057a9c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DVTimer_Ctor",
+      "description": "The same statements as ES1GO's DVTimer_Ctor (0005d6b4) in different code, passing DVTimer_AssertRemoveHook (00057af4), entered at its padding 00057af1, to the assert hook list.",
+      "source": "Herculan/docs/es1/simulation/timer.md#the-timer-object--dvtimer; ES1XGO decompile and disassembly at 00057a9c, against ES1GO's at 0005d6b4",
+      "verified": {
+        "bytes": "00057a9c+85",
+        "sha1": "cc3b6689c981",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00057af4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DVTimer_AssertRemoveHook",
+      "description": "(argument), frameless, callee-cleaned, entered at its padding 00057af1: Pit_RemoveHandler (00051d2f). The code of ES1GO's DVTimer_AssertRemoveHook (0005d70c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/timer.md#the-timer-object--dvtimer; ES1XGO disassembly at 00057af4, against ES1GO's at 0005d70c",
+      "verified": {
+        "bytes": "00057af4+8",
+        "sha1": "c0fc7e4d3064",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -13327,6 +16195,81 @@
       "name": "labs",
       "description": "Symantec C++ runtime `labs`, from `atoi.ASM`: Symantec C++ 6.1's library code for it matches here whole, relocated operands masked, and the search over the image finds it at this address only. The match covers 12 bytes from here. The code of ES1GO's labs (0005d8d0), relocated operands aside.",
       "source": "Herculan/docs/es1/formats/compiler.md#identification"
+    },
+    {
+      "address": "00057e04",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "StreamIO_GetCapabilities",
+      "description": "The code of ES1GO's StreamIO_GetCapabilities (0005da1c), relocated operands aside.",
+      "source": "ES1XGO decompile at 00057e04, against ES1GO's at 0005da1c",
+      "verified": {
+        "bytes": "00057e04+26",
+        "sha1": "06282710afdd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00057e20",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "StreamIO_GetPosition",
+      "description": "Slot +8 of the vtable 0008206a, entered through the padding at 00057e1e: XOR EAX,EAX; RET 4. The code of ES1GO's StreamIO_GetPosition (0005da38), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-base-class; ES1XGO disassembly at 00057e20, against ES1GO's at 0005da38",
+      "verified": {
+        "bytes": "00057e20+5",
+        "sha1": "0f864a8a1b9e",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00057e28",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "StreamIO_SetPosition",
+      "description": "Slot +0xc of the vtable 0008206a, entered through the padding at 00057e25: MOV AL,1; RET 8. The code of ES1GO's StreamIO_SetPosition (0005da40), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-base-class; ES1XGO disassembly at 00057e28, against ES1GO's at 0005da40",
+      "verified": {
+        "bytes": "00057e28+5",
+        "sha1": "cd3a91c16666",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00057e30",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "StreamIO_Flush",
+      "description": "Slot +0x14 of the vtable 0008206a, entered through the padding at 00057e2d: MOV AL,1; RET 4. The code of ES1GO's StreamIO_Flush (0005da48), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-base-class; ES1XGO disassembly at 00057e30, against ES1GO's at 0005da48",
+      "verified": {
+        "bytes": "00057e30+5",
+        "sha1": "2727bae5f3a5",
+        "scope": "body",
+        "via": "raw"
+      }
+    },
+    {
+      "address": "00057e38",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "StreamIO_Write",
+      "description": "Slot +0x18 of the vtable 0008206a, entered through the padding at 00057e35: MOV AL,1; RET 0xc. The code of ES1GO's StreamIO_Write (0005da50), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-base-class; ES1XGO disassembly at 00057e38, against ES1GO's at 0005da50",
+      "verified": {
+        "bytes": "00057e38+5",
+        "sha1": "bcfa5b708560",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "00058082",
@@ -13359,13 +16302,34 @@
       }
     },
     {
+      "address": "00058475",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HmiTimer_RemoveEvent",
+      "description": "The code of ES1GO's HmiTimer_RemoveEvent (0005e08d), relocated operands aside.",
+      "source": "ES1XGO decompile at 00058475, against ES1GO's at 0005e08d",
+      "verified": {
+        "bytes": "00058475+340",
+        "sha1": "11f90ada4473",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000585f1",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "HmiTimer_Dispatch",
       "description": "Far function of the HMI library: for each of the 16 timer events with a non-null far handler at 00082980, adds the event's step 00082a20 to its accumulator 00082a60 and, when bit 16 of the accumulator is set, clears the accumulator's high word, stores the event's byte of 00082aa0 in 00082ab0 unless it is 0xff, and far-calls the handler. The loop index is the dword 00082cc8. RETF; the same statements as ES1DBSIM's HmiTimer_Dispatch (0006da51) in different code; the same statements as ES1GO's HmiTimer_Dispatch (0005e209) in different code.",
-      "source": "Herculan/docs/es1/sound/song-player.md#the-librarys-timer; ES1DBSIM disassembly at 0006da51"
+      "source": "Herculan/docs/es1/sound/song-player.md#the-librarys-timer; ES1DBSIM disassembly at 0006da51",
+      "verified": {
+        "bytes": "000585f1+126",
+        "sha1": "99d129a5a0b7",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "00059065",
@@ -13410,6 +16374,21 @@
         "sha1": "ef051eb6e832",
         "scope": "body",
         "via": "disasm"
+      }
+    },
+    {
+      "address": "00059a85",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HmiMidi_SetTriggerCallback",
+      "description": "The code of ES1GO's HmiMidi_SetTriggerCallback (0005f68d), relocated operands aside.",
+      "source": "ES1XGO decompile at 00059a85, against ES1GO's at 0005f68d",
+      "verified": {
+        "bytes": "00059a85+52",
+        "sha1": "e92c97b1fc12",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -13458,6 +16437,51 @@
       }
     },
     {
+      "address": "00059f22",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HmiMidi_ResumeSong",
+      "description": "The code of ES1GO's HmiMidi_ResumeSong (0005fb1a), relocated operands aside.",
+      "source": "ES1XGO decompile at 00059f22, against ES1GO's at 0005fb1a",
+      "verified": {
+        "bytes": "00059f22+271",
+        "sha1": "bea3bc4276a6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005a031",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HmiMidi_MuteSong",
+      "description": "The code of ES1GO's HmiMidi_MuteSong (0005fc29), relocated operands aside.",
+      "source": "ES1XGO decompile at 0005a031, against ES1GO's at 0005fc29",
+      "verified": {
+        "bytes": "0005a031+235",
+        "sha1": "0685685cb525",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005a11c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HmiMidi_UnmuteSong",
+      "description": "The code of ES1GO's HmiMidi_UnmuteSong (0005fd14), relocated operands aside.",
+      "source": "ES1XGO decompile at 0005a11c, against ES1GO's at 0005fd14",
+      "verified": {
+        "bytes": "0005a11c+242",
+        "sha1": "7f8391b3cafe",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0005a20e",
       "binary": "ES1XGO",
       "type": "function",
@@ -13494,7 +16518,28 @@
       "confidence": "high",
       "name": "HmiDigi_InitDriver",
       "description": "The code of ES1DBSIM's HmiDigi_InitDriver (0006fe3a), relocated operands aside. The code of ES1GO's HmiDigi_InitDriver (0006077e), relocated operands aside.",
-      "source": "Herculan/docs/es1/sound/drum-device.md#opening; ES1GO decompile at 0006077e, against ES1DBSIM's at 0006fe3a"
+      "source": "Herculan/docs/es1/sound/drum-device.md#opening; ES1GO decompile at 0006077e, against ES1DBSIM's at 0006fe3a",
+      "verified": {
+        "bytes": "0005ab8e+1931",
+        "sha1": "90566619f055",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005b319",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HmiDigi_UninitDriver",
+      "description": "The code of ES1GO's HmiDigi_UninitDriver (00060f09), relocated operands aside.",
+      "source": "ES1XGO decompile at 0005b319, against ES1GO's at 00060f09",
+      "verified": {
+        "bytes": "0005b319+392",
+        "sha1": "7bcfee6cbee4",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "0005bbe6",
@@ -13632,6 +16677,36 @@
       }
     },
     {
+      "address": "0005dcd3",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "_sfmt",
+      "description": "The code of ES1GO's _sfmt (000638f3), relocated operands aside.",
+      "source": "ES1XGO decompile at 0005dcd3, against ES1GO's at 000638f3",
+      "verified": {
+        "bytes": "0005dcd3+1406",
+        "sha1": "3067d50a83df",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005e251",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "medium",
+      "name": "maybe_Scanf_ReadFloat",
+      "description": "The code of ES1GO's maybe_Scanf_ReadFloat (00063e71), relocated operands aside.",
+      "source": "ES1XGO decompile at 0005e251, against ES1GO's at 00063e71",
+      "verified": {
+        "bytes": "0005e251+616",
+        "sha1": "32eeba75f7f4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0005e5cc",
       "binary": "ES1XGO",
       "type": "function",
@@ -13647,6 +16722,21 @@
       }
     },
     {
+      "address": "0005e668",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_StaticInit",
+      "description": "The code of ES1GO's Raster_StaticInit (00064288), relocated operands aside.",
+      "source": "ES1XGO decompile at 0005e668, against ES1GO's at 00064288",
+      "verified": {
+        "bytes": "0005e668+116",
+        "sha1": "18a8c4f733fd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0005e7d0",
       "binary": "ES1XGO",
       "type": "function",
@@ -13657,6 +16747,81 @@
       "verified": {
         "bytes": "0005e7d0+109",
         "sha1": "04c39a39dd72",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005f6f8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "medium",
+      "name": "maybe_MonoCrtc_HideCursor",
+      "description": "No arguments, frameless: writes 0xf to the monochrome CRTC's register 0xa. The code of ES1GO's maybe_MonoCrtc_HideCursor (00065c24), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/debug-monitor.md#writing-to-it; ES1XGO disassembly at 0005f6f8, against ES1GO's at 00065c24",
+      "verified": {
+        "bytes": "0005f6f8+15",
+        "sha1": "40b90326f0e4",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0005f707",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "medium",
+      "name": "maybe_MonoCrtc_ShowCursor",
+      "description": "No arguments, frameless: writes 0xb to the monochrome CRTC's register 0xa. The code of ES1GO's maybe_MonoCrtc_ShowCursor (00065c33), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/debug-monitor.md#writing-to-it; ES1XGO disassembly at 0005f707, against ES1GO's at 00065c33",
+      "verified": {
+        "bytes": "0005f707+15",
+        "sha1": "7812307ff0a9",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0005f716",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Crtc_DetectDualDisplay",
+      "description": "The code of ES1GO's Crtc_DetectDualDisplay (00065c42), relocated operands aside.",
+      "source": "ES1XGO decompile at 0005f716, against ES1GO's at 00065c42",
+      "verified": {
+        "bytes": "0005f716+45",
+        "sha1": "fb2009293190",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005f743",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Crtc_Probe",
+      "description": "The code of ES1GO's Crtc_Probe (00065c6f), relocated operands aside.",
+      "source": "ES1XGO decompile at 0005f743, against ES1GO's at 00065c6f",
+      "verified": {
+        "bytes": "0005f743+93",
+        "sha1": "7880056fb4db",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005f7a0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Crtc_RestoreCursorLocation",
+      "description": "The code of ES1GO's Crtc_RestoreCursorLocation (00065ccc), relocated operands aside.",
+      "source": "ES1XGO decompile at 0005f7a0, against ES1GO's at 00065ccc",
+      "verified": {
+        "bytes": "0005f7a0+23",
+        "sha1": "b5f19dcbfdd1",
         "scope": "body",
         "via": "decompile"
       }
@@ -13707,6 +16872,66 @@
       }
     },
     {
+      "address": "00060948",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bitmap_BlitScaledClipDispatch",
+      "description": "The code of ES1GO's Bitmap_BlitScaledClipDispatch (00065f34), relocated operands aside.",
+      "source": "ES1XGO decompile at 00060948, against ES1GO's at 00065f34",
+      "verified": {
+        "bytes": "00060948+235",
+        "sha1": "cd5772289e77",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00060a6c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "OldGLBitmap_Construct",
+      "description": "Frameless, callee-cleaned (RET 8): returns 0. Its address is stored at 0008354c. The code of ES1GO's OldGLBitmap_Construct (00066058), relocated operands aside.",
+      "source": "ES1XGO disassembly at 00060a6c, against ES1GO's at 00066058",
+      "verified": {
+        "bytes": "00060a6c+5",
+        "sha1": "74c0ade21c13",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00060a74",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLBitmap_GetClassTag",
+      "description": "(object), frameless, callee-cleaned: returns the class tag 0x28000e. The code of ES1GO's GLBitmap_GetClassTag (00066060), relocated operands aside.",
+      "source": "ES1XGO disassembly at 00060a74, against ES1GO's at 00066060",
+      "verified": {
+        "bytes": "00060a74+8",
+        "sha1": "2d0ac55fe8b9",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00060d48",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLCursor_GetClassTag",
+      "description": "(object), frameless, callee-cleaned: returns the class tag 0x28000b. The code of ES1GO's GLCursor_GetClassTag (000663e8), relocated operands aside.",
+      "source": "ES1XGO disassembly at 00060d48, against ES1GO's at 000663e8",
+      "verified": {
+        "bytes": "00060d48+8",
+        "sha1": "90710626838d",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "000613e8",
       "binary": "ES1XGO",
       "type": "function",
@@ -13717,6 +16942,81 @@
       "verified": {
         "bytes": "000613e8+314",
         "sha1": "06aa848374c6",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00061bc0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSBase_GetClassTag",
+      "description": "(object), frameless, callee-cleaned: returns -1. Slot +0x4 of TSBase's nine vtables, 0007f14a the first. The code of ES1GO's TSBase_GetClassTag (000677ec), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 00061bc0, against ES1GO's at 000677ec",
+      "verified": {
+        "bytes": "00061bc0+8",
+        "sha1": "c286fe67a8fc",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00061bc8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSBase_GetStreamSize",
+      "description": "(object), frameless, callee-cleaned: returns 0. Slot +0x8 of TSBase's nine vtables, 0007f14a the first. The code of ES1GO's TSBase_GetStreamSize (000677f4), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 00061bc8, against ES1GO's at 000677f4",
+      "verified": {
+        "bytes": "00061bc8+5",
+        "sha1": "0f864a8a1b9e",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00061bd0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSBase_GetMemorySize",
+      "description": "(object), frameless, callee-cleaned: returns 0. Slot +0xc of TSBase's nine vtables, 0007f14a the first. The code of ES1GO's TSBase_GetMemorySize (000677fc), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 00061bd0, against ES1GO's at 000677fc",
+      "verified": {
+        "bytes": "00061bd0+5",
+        "sha1": "0f864a8a1b9e",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00061bd8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSBase_ReadFromStream",
+      "description": "(object, mode, stream), frameless: RET 0xc. Slot +0x10 of TSBase's nine vtables, 0007f14a the first. The code of ES1GO's TSBase_ReadFromStream (00067804), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 00061bd8, against ES1GO's at 00067804",
+      "verified": {
+        "bytes": "00061bd8+3",
+        "sha1": "bc4534cc9cd5",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00061bdc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSBase_WriteToStream",
+      "description": "(object, mode, stream), frameless: RET 0xc. Slot +0x14 of TSBase's nine vtables, 0007f14a the first. The code of ES1GO's TSBase_WriteToStream (00067808), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 00061bdc, against ES1GO's at 00067808",
+      "verified": {
+        "bytes": "00061bdc+3",
+        "sha1": "bc4534cc9cd5",
         "scope": "body",
         "via": "disasm"
       }
@@ -13737,6 +17037,156 @@
       }
     },
     {
+      "address": "00064788",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Anim_BlendKeyframeTransforms",
+      "description": "The code of ES1GO's Anim_BlendKeyframeTransforms (0006a3b4), relocated operands aside.",
+      "source": "ES1XGO decompile at 00064788, against ES1GO's at 0006a3b4",
+      "verified": {
+        "bytes": "00064788+229",
+        "sha1": "8d54eaad35df",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006494c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSPartBase_GetClassTag",
+      "description": "(object), frameless, callee-cleaned: returns the class tag 0x140005. The code of ES1GO's TSPartBase_GetClassTag (0006a578), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 0006494c, against ES1GO's at 0006a578",
+      "verified": {
+        "bytes": "0006494c+8",
+        "sha1": "fa78d51628a0",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0006495c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSPartBase_GetMemorySize",
+      "description": "(part), frameless, callee-cleaned: returns 0x10. Slot +0xc of the vtables 0008073a, 00084676 and 0008cc0a. The code of ES1GO's TSPartBase_GetMemorySize (0006a588), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 0006495c, against ES1GO's at 0006a588",
+      "verified": {
+        "bytes": "0006495c+8",
+        "sha1": "14388d6787c9",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00064db0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSBitmapPart_GetMemorySize",
+      "description": "(part), frameless, callee-cleaned: returns 0x14. The code of ES1GO's TSBitmapPart_GetMemorySize (0006a9dc), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 00064db0, against ES1GO's at 0006a9dc",
+      "verified": {
+        "bytes": "00064db0+8",
+        "sha1": "de138d54477b",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00064db8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSBitmapPart_GetClassTag",
+      "description": "(object), frameless, callee-cleaned: returns the class tag 0x140013. The code of ES1GO's TSBitmapPart_GetClassTag (0006a9e4), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 00064db8, against ES1GO's at 0006a9e4",
+      "verified": {
+        "bytes": "00064db8+8",
+        "sha1": "fdf205865784",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00064e0c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSPartList_GetClassTag",
+      "description": "(object), frameless, callee-cleaned: returns the class tag 0x140007. The code of ES1GO's TSPartList_GetClassTag (0006aa38), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 00064e0c, against ES1GO's at 0006aa38",
+      "verified": {
+        "bytes": "00064e0c+8",
+        "sha1": "fcf8f5bf7822",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00065118",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSCellAnimPart_GetClassTag",
+      "description": "(object), frameless, callee-cleaned: returns the class tag 0x14000b. The code of ES1GO's TSCellAnimPart_GetClassTag (0006ad44), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 00065118, against ES1GO's at 0006ad44",
+      "verified": {
+        "bytes": "00065118+8",
+        "sha1": "e62944292fc1",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00065288",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSDetailPart_GetClassTag",
+      "description": "(object), frameless, callee-cleaned: returns the class tag 0x14000c. The code of ES1GO's TSDetailPart_GetClassTag (0006aeb4), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 00065288, against ES1GO's at 0006aeb4",
+      "verified": {
+        "bytes": "00065288+8",
+        "sha1": "48e430d45a18",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00065488",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSBSPPart_GetClassTag",
+      "description": "(object), frameless, callee-cleaned: returns the class tag 0x140015. The code of ES1GO's TSBSPPart_GetClassTag (0006b0b4), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md; ES1XGO disassembly at 00065488, against ES1GO's at 0006b0b4",
+      "verified": {
+        "bytes": "00065488+8",
+        "sha1": "cf929df1e02e",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "000659f4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "atexit",
+      "description": "The code of ES1GO's atexit (0006b620), relocated operands aside.",
+      "source": "ES1XGO decompile at 000659f4, against ES1GO's at 0006b620",
+      "verified": {
+        "bytes": "000659f4+66",
+        "sha1": "6eedfbba445b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00065d41",
       "binary": "ES1XGO",
       "type": "function",
@@ -13749,6 +17199,81 @@
         "sha1": "2909a1e12c5f",
         "scope": "body",
         "via": "disasm"
+      }
+    },
+    {
+      "address": "00067bdd",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "X32_UnlockRegion",
+      "description": "The code of ES1GO's X32_UnlockRegion (0004f61d), relocated operands aside.",
+      "source": "ES1XGO decompile at 00067bdd, against ES1GO's at 0004f61d",
+      "verified": {
+        "bytes": "00067bdd+6",
+        "sha1": "c5de88ee5d0d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00067c5b",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "__dosx_get_abs_address",
+      "description": "The code of ES1GO's __dosx_get_abs_address (0004f69b), relocated operands aside.",
+      "source": "ES1XGO decompile at 00067c5b, against ES1GO's at 0004f69b",
+      "verified": {
+        "bytes": "00067c5b+24",
+        "sha1": "b1f414c3db79",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00067c73",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "__x386_map_physical_address",
+      "description": "The code of ES1GO's __x386_map_physical_address (0004f6b3), relocated operands aside.",
+      "source": "ES1XGO decompile at 00067c73, against ES1GO's at 0004f6b3",
+      "verified": {
+        "bytes": "00067c73+61",
+        "sha1": "fd4d8045e88a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00067cf9",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HmiDigi_LoadDriverImage",
+      "description": "The code of ES1GO's HmiDigi_LoadDriverImage (0006dd8d), relocated operands aside.",
+      "source": "ES1XGO decompile at 00067cf9, against ES1GO's at 0006dd8d",
+      "verified": {
+        "bytes": "00067cf9+561",
+        "sha1": "d13db487bf03",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00067faa",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HmiDigi_LoadMixerImage",
+      "description": "The code of ES1GO's HmiDigi_LoadMixerImage (0006e03e), relocated operands aside.",
+      "source": "ES1XGO decompile at 00067faa, against ES1GO's at 0006e03e",
+      "verified": {
+        "bytes": "00067faa+504",
+        "sha1": "0d568cc21a5e",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -13797,13 +17322,34 @@
       }
     },
     {
+      "address": "00068679",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HmiCallbackMidi_Open",
+      "description": "Device 0xa003's open, a far function answering 0: the same statements as ES1DBSIM's HmiCallbackMidi_Open (00081739) and ES1GO's HmiCallbackMidi_Open (0006e6f5) in different code.",
+      "source": "ES1XGO disassembly at 00068679, against ES1GO's at 0006e6f5",
+      "verified": {
+        "bytes": "00068679+13",
+        "sha1": "29aed5d8c1b4",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "00068686",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "HmiCallbackMidi_Close",
-      "description": "The code of ES1DBSIM's HmiCallbackMidi_Close (00081744), relocated operands aside; the same statements as ES1GO's HmiCallbackMidi_Close (0006e700) in different code.",
-      "source": "Herculan/docs/es1/sound/drum-device.md#the-callback-device; ES1GO disassembly at 0006e700, against ES1DBSIM's at 00081744"
+      "description": "Device 0xa003's close, a far function answering 0: the same statements as ES1DBSIM's HmiCallbackMidi_Close (00081744) and ES1GO's HmiCallbackMidi_Close (0006e700) in different code.",
+      "source": "Herculan/docs/es1/sound/drum-device.md#the-callback-device; ES1GO disassembly at 0006e700, against ES1DBSIM's at 00081744",
+      "verified": {
+        "bytes": "00068686+13",
+        "sha1": "29aed5d8c1b4",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "00068693",
@@ -13811,8 +17357,14 @@
       "type": "function",
       "confidence": "high",
       "name": "HmiCallbackMidi_Reset",
-      "description": "The code of ES1DBSIM's HmiCallbackMidi_Reset (0008174f), relocated operands aside; the same statements as ES1GO's HmiCallbackMidi_Reset (0006e70b) in different code.",
-      "source": "Herculan/docs/es1/sound/drum-device.md#the-callback-device; ES1GO disassembly at 0006e70b, against ES1DBSIM's at 0008174f"
+      "description": "Device 0xa003's reset, a far function answering 0: the same statements as ES1DBSIM's HmiCallbackMidi_Reset (0008174f) and ES1GO's HmiCallbackMidi_Reset (0006e70b) in different code.",
+      "source": "Herculan/docs/es1/sound/drum-device.md#the-callback-device; ES1GO disassembly at 0006e70b, against ES1DBSIM's at 0008174f",
+      "verified": {
+        "bytes": "00068693+13",
+        "sha1": "29aed5d8c1b4",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "000686a0",
@@ -13821,7 +17373,13 @@
       "confidence": "high",
       "name": "HmiCallbackMidi_SetCallback",
       "description": "The code of ES1DBSIM's HmiCallbackMidi_SetCallback (0008175a), relocated operands aside; the same statements as ES1GO's HmiCallbackMidi_SetCallback (0006e716) in different code.",
-      "source": "Herculan/docs/es1/sound/drum-device.md#the-callback-device; ES1GO disassembly at 0006e716, against ES1DBSIM's at 0008175a"
+      "source": "Herculan/docs/es1/sound/drum-device.md#the-callback-device; ES1GO disassembly at 0006e716, against ES1DBSIM's at 0008175a",
+      "verified": {
+        "bytes": "000686a0+34",
+        "sha1": "4ec77431d4f3",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "000686d9",
@@ -13845,7 +17403,13 @@
       "confidence": "high",
       "name": "HmiDigiMidi_Open",
       "description": "The code of ES1DBSIM's HmiDigiMidi_Open (00081b08), relocated operands aside; the same statements as ES1GO's HmiDigiMidi_Open (0006eac4) in different code.",
-      "source": "Herculan/docs/es1/sound/drum-device.md#opening; ES1GO disassembly at 0006eac4, against ES1DBSIM's at 00081b08"
+      "source": "Herculan/docs/es1/sound/drum-device.md#opening; ES1GO disassembly at 0006eac4, against ES1DBSIM's at 00081b08",
+      "verified": {
+        "bytes": "00068a58+323",
+        "sha1": "eda9858ecdd8",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "00068b9b",
@@ -13854,7 +17418,13 @@
       "confidence": "high",
       "name": "HmiDigiMidi_Close",
       "description": "ES1GO's HmiDigiMidi_Close (0006ec07) in a different order: when it closes the digital driver it removes the slot's timer event, HmiTimer_RemoveEvent (00058475), before HmiDigi_UninitDriver (0005b319), where ES1GO's does so after.",
-      "source": "Herculan/docs/es1/sound/drum-device.md#closing-and-resetting; ES1GO disassembly at 0006ec07, against ES1DBSIM's at 00081c4b"
+      "source": "Herculan/docs/es1/sound/drum-device.md#closing-and-resetting; ES1GO disassembly at 0006ec07, against ES1DBSIM's at 00081c4b",
+      "verified": {
+        "bytes": "00068b9b+101",
+        "sha1": "88fff1c1502d",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "00068c00",
@@ -13863,7 +17433,13 @@
       "confidence": "high",
       "name": "HmiDigiMidi_Reset",
       "description": "The code of ES1DBSIM's HmiDigiMidi_Reset (00081cb0), relocated operands aside; the same statements as ES1GO's HmiDigiMidi_Reset (0006ec6c) in different code.",
-      "source": "Herculan/docs/es1/sound/drum-device.md#closing-and-resetting; ES1GO disassembly at 0006ec6c, against ES1DBSIM's at 00081cb0"
+      "source": "Herculan/docs/es1/sound/drum-device.md#closing-and-resetting; ES1GO disassembly at 0006ec6c, against ES1DBSIM's at 00081cb0",
+      "verified": {
+        "bytes": "00068c00+35",
+        "sha1": "e3b3277a80c1",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "00068c23",
@@ -13872,7 +17448,13 @@
       "confidence": "high",
       "name": "HmiDigiMidi_LoadBank",
       "description": "The code of ES1DBSIM's HmiDigiMidi_LoadBank (00081cd3), relocated operands aside; the same statements as ES1GO's HmiDigiMidi_LoadBank (0006ec8f) in different code.",
-      "source": "Herculan/docs/es1/sound/drum-device.md#the-bank; ES1GO disassembly at 0006ec8f, against ES1DBSIM's at 00081cd3"
+      "source": "Herculan/docs/es1/sound/drum-device.md#the-bank; ES1GO disassembly at 0006ec8f, against ES1DBSIM's at 00081cd3",
+      "verified": {
+        "bytes": "00068c23+330",
+        "sha1": "7e9a60e231b0",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "00068d6d",
@@ -13881,7 +17463,13 @@
       "confidence": "high",
       "name": "HmiDigiMidi_SampleCallback",
       "description": "The code of ES1DBSIM's HmiDigiMidi_SampleCallback (00081e1d), relocated operands aside; the same statements as ES1GO's HmiDigiMidi_SampleCallback (0006edd9) in different code.",
-      "source": "Herculan/docs/es1/sound/drum-device.md#the-voices; ES1GO disassembly at 0006edd9, against ES1DBSIM's at 00081e1d"
+      "source": "Herculan/docs/es1/sound/drum-device.md#the-voices; ES1GO disassembly at 0006edd9, against ES1DBSIM's at 00081e1d",
+      "verified": {
+        "bytes": "00068d6d+43",
+        "sha1": "4606bf31f7dd",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "00068e45",
@@ -13959,6 +17547,96 @@
       }
     },
     {
+      "address": "00069206",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HmiDigiMidi_FindNoteVoice",
+      "description": "The code of ES1GO's HmiDigiMidi_FindNoteVoice (0006f43f), relocated operands aside.",
+      "source": "ES1XGO decompile at 00069206, against ES1GO's at 0006f43f",
+      "verified": {
+        "bytes": "00069206+129",
+        "sha1": "1ae9b91362f4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000694ad",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "fseek",
+      "description": "The code of ES1GO's fseek (0006f6e5), relocated operands aside.",
+      "source": "ES1XGO decompile at 000694ad, against ES1GO's at 0006f6e5",
+      "verified": {
+        "bytes": "000694ad+130",
+        "sha1": "ab5cbdf00b15",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006a227",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "VGA8_HideCursor",
+      "description": "No arguments, frameless. The code of ES1GO's VGA8_HideCursor (0007045f), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#the-cursor; ES1XGO disassembly at 0006a227, against ES1GO's at 0007045f",
+      "verified": {
+        "bytes": "0006a227+102",
+        "sha1": "b94108a5ef31",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0006cd1b",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "VGA8_PutPixel",
+      "description": "(point, colour), C convention, frameless. The code of ES1GO's VGA8_PutPixel (00072f53), relocated operands aside.",
+      "source": "ES1XGO disassembly at 0006cd1b, against ES1GO's at 00072f53",
+      "verified": {
+        "bytes": "0006cd1b+70",
+        "sha1": "261e37fbc109",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0006cef8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "VGA8_IsModeUnsupported",
+      "description": "(mode), C convention, frameless: 0 for modes 0, 1 and 2, 1 for any other. The code of ES1GO's VGA8_IsModeUnsupported (00073130), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#the-video-memory; ES1XGO disassembly at 0006cef8, against ES1GO's at 00073130",
+      "verified": {
+        "bytes": "0006cef8+29",
+        "sha1": "aa01361c5a3a",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0006cf18",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "VGA8_OpenMode",
+      "description": "The code of ES1GO's VGA8_OpenMode (00073150), relocated operands aside.",
+      "source": "ES1XGO decompile at 0006cf18, against ES1GO's at 00073150",
+      "verified": {
+        "bytes": "0006cf18+135",
+        "sha1": "664a530d0915",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006f1fc",
       "binary": "ES1XGO",
       "type": "function",
@@ -13971,6 +17649,21 @@
         "sha1": "dd4aff478d6c",
         "scope": "body",
         "via": "disasm"
+      }
+    },
+    {
+      "address": "00070284",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "BMP8_BlitBitmap",
+      "description": "The code of ES1GO's BMP8_BlitBitmap (000764bc), relocated operands aside.",
+      "source": "ES1XGO decompile at 00070284, against ES1GO's at 000764bc",
+      "verified": {
+        "bytes": "00070284+712",
+        "sha1": "790d0673fa29",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -13989,13 +17682,49 @@
       }
     },
     {
+      "address": "000738d4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ldexp",
+      "description": "The code of ES1GO's ldexp (0007c2d8), relocated operands aside.",
+      "source": "ES1XGO decompile at 000738d4, against ES1GO's at 0007c2d8",
+      "verified": {
+        "bytes": "000738d4+57",
+        "sha1": "e123cb84b694",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000739f4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSNullObj_Render",
+      "description": "(object), frameless: RET 4. Slot +0x20 of the vtable 0008c8de. The code of ES1GO's TSNullObj_Render (0007c3f8), relocated operands aside.",
+      "source": "ES1XGO disassembly at 000739f4, against ES1GO's at 0007c3f8",
+      "verified": {
+        "bytes": "000739f4+3",
+        "sha1": "6d2a7422bc83",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "000739f8",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "TSPoly_Render",
       "description": "Frameless: RET 4. Slot +0x20 of the vtable 0008c936. The code of ES1DBSIM's TSPoly_Render (00054038); the same statements as ES1GO's TSPoly_Render (0007c3fc) in different code.",
-      "source": "ES1XGO decompile at 000739f8"
+      "source": "ES1XGO decompile at 000739f8",
+      "verified": {
+        "bytes": "000739f8+3",
+        "sha1": "6d2a7422bc83",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "000739fc",
@@ -14043,6 +17772,21 @@
       }
     },
     {
+      "address": "00073f88",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSGouraudPoly_Render",
+      "description": "The code of ES1GO's TSGouraudPoly_Render (0007c98c), relocated operands aside.",
+      "source": "ES1XGO decompile at 00073f88, against ES1GO's at 0007c98c",
+      "verified": {
+        "bytes": "00073f88+570",
+        "sha1": "1b1708d86543",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00074338",
       "binary": "ES1XGO",
       "type": "function",
@@ -14055,6 +17799,81 @@
         "sha1": "10e324ec935f",
         "scope": "body",
         "via": "disasm"
+      }
+    },
+    {
+      "address": "000744b4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSBSPGroup_RenderNode",
+      "description": "The code of ES1GO's TSBSPGroup_RenderNode (0007ceb8), relocated operands aside.",
+      "source": "ES1XGO decompile at 000744b4, against ES1GO's at 0007ceb8",
+      "verified": {
+        "bytes": "000744b4+279",
+        "sha1": "3d17e824dca1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000745cc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSBSPGroup_Render",
+      "description": "The code of ES1GO's TSBSPGroup_Render (0007cfd0), relocated operands aside.",
+      "source": "ES1XGO decompile at 000745cc, against ES1GO's at 0007cfd0",
+      "verified": {
+        "bytes": "000745cc+223",
+        "sha1": "218a98a0dfff",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000746ac",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSAliasSolidPoly_Render",
+      "description": "The code of ES1GO's TSAliasSolidPoly_Render (0007d0b0), relocated operands aside.",
+      "source": "ES1XGO decompile at 000746ac, against ES1GO's at 0007d0b0",
+      "verified": {
+        "bytes": "000746ac+207",
+        "sha1": "789874b26229",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0007477c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSAliasShadedPoly_Render",
+      "description": "The code of ES1GO's TSAliasShadedPoly_Render (0007d180), relocated operands aside.",
+      "source": "ES1XGO decompile at 0007477c, against ES1GO's at 0007d180",
+      "verified": {
+        "bytes": "0007477c+402",
+        "sha1": "306a6bc5efe8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00074910",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSAliasGouraudPoly_Render",
+      "description": "The same statements as ES1GO's TSAliasGouraudPoly_Render (0007d314) in different code.",
+      "source": "ES1XGO decompile at 00074910, against ES1GO's at 0007d314",
+      "verified": {
+        "bytes": "00074910+570",
+        "sha1": "b0d3638af470",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {

@@ -61,7 +61,7 @@ A 6-byte object: a dword of flags at `+0`, bit 0 set while its handler is instal
 
 A callback runs with interrupts enabled, inside the interrupt, on the handler's stack. One that takes longer than an interrupt period costs every slot the interrupts that arrive meanwhile: their counters are not decremented.
 
-`GO.EXE`'s handler, `Pit_TimerInterrupt` (`ES1GO 00056611`), runs the same slots on its own stack (top `ES1GO 000882a8`) with interrupts left off, keeps no `Pit_InHandler` or interrupt count, and sends the end of interrupt only when it does not pass the interrupt on, after the callbacks.
+`GO.EXE`'s handler, `Pit_TimerInterrupt` (`ES1GO 00056611`), runs the same slots on its own stack (top `ES1GO 000882a8`) with interrupts left off, keeps no `Pit_InHandler` or interrupt count, and sends the end of interrupt only when it does not pass the interrupt on, after the callbacks. The expansion's (`ES1XGO 00051e79`) is the simulator's in all of this: the end of interrupt on entry, the callbacks run with interrupts on, the count of handlers running and the interrupt count.
 
 ## Callbacks
 
