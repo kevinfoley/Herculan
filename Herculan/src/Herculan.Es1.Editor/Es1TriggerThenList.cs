@@ -14,13 +14,15 @@ namespace Herculan.Es1.Editor;
 /// <param name="links">Draws the links.</param>
 /// <param name="writes">Draws and edits the campaign variable.</param>
 /// <param name="picksArrival">Whether the install's simulator has the Expansion Pack's arrivals.</param>
-internal sealed class Es1TriggerThenList(MissionIndex index, ActionEditor editor, PanelLinks links, Es1VariableWriteView writes, bool picksArrival)
+/// <param name="offersArrivals">Answers whether those arrivals are offered.</param>
+internal sealed class Es1TriggerThenList(MissionIndex index, ActionEditor editor, PanelLinks links, Es1VariableWriteView writes, bool picksArrival,
+		Func<bool> offersArrivals)
 		: TriggerThenList(index, editor, links) {
 	// The verb of an arrival in place: the retail missions' most common (Es1MissionSchema.NewAction).
 	private const short InPlace = 1;
 
 	/// <inheritdoc/>
-	protected override IReadOnlyList<short> Arrivals { get; } = picksArrival
+	protected override IReadOnlyList<short> Arrivals => offersArrivals()
 		? [Es1Deployment.PodWideVerb, Es1Deployment.PodNarrowVerb, Es1Deployment.WalkBehindVerb, Es1Deployment.WalkAheadVerb, InPlace]
 		: [InPlace];
 

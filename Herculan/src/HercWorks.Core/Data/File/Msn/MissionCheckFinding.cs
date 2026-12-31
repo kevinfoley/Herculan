@@ -169,6 +169,12 @@ public enum MissionCheckKind {
 
 	/// <summary>An ES1 trigger that brings a waiting group in by an arrival that only the Expansion Pack has. The value is the verb.</summary>
 	ExpansionArrival,
+
+	/// <summary>
+	/// An ES1 mission with more command screen markers than the base game builds (<see cref="Es1.Es1ObjectLimits.BaseMarkerCap"/>),
+	/// found for an install that has the Expansion Pack. About the mission as a whole; the value is the count.
+	/// </summary>
+	OverBaseMarkers,
 }
 
 /// <summary>One problem <see cref="Es2MissionCheck"/> found, and the <c>.MSN</c> record it is about.</summary>

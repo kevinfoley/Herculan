@@ -14,6 +14,7 @@ using Herculan.Es1.Scene;
 using Herculan.Es1.Shell;
 using Herculan.Es1.Sim;
 using Herculan.Es1.World;
+using ImGuiNET;
 using Silk.NET.OpenGL;
 
 namespace Herculan.Es1.Editor;
@@ -47,11 +48,11 @@ internal sealed class Es1EditorGame : EditorGame {
 		var simulator = GameContent.MountInstall(installRoot, disc, Voln.DbsimProgram, GameLanguage.English, build.MaxArchives);
 		var builder = Es1UnitBuilder.Load(simulator, build, new Es1SimGlobals());
 		_content = new Es1EditorContent(shell, simulator, build, builder, Es1PlacementTables.Load(simulator, builder),
-			new Es1UnitCatalog(simulator, builder), new Es1WeaponOffers(shell, builder, _settings),
-			LoadoutPresets.Load("es1-loadout-presets.json"), new Es1ZoneCatalog(shell, simulator));
+			new Es1UnitCatalog(simulator, builder, _settings), new Es1WeaponOffers(shell, builder, _settings),
+			LoadoutPresets.Load("es1-loadout-presets.json"), new Es1ZoneCatalog(shell, simulator, _settings), _settings);
 		_toolbox = new EditorToolbox(ToolboxTabs(_content.Catalog));
 		Saving = new Es1MissionSaving(installRoot, shell, build.IsExpansion);
-		NewMission = new Es1NewMissionDialog(Saving, _content.Zones, build.TheaterCount);
+		NewMission = new Es1NewMissionDialog(Saving, _content.Zones, () => _content.TheatersOffered);
 		PadPointer = JoystickMapFile.LoadForPlayer(CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder)).Mouse;
 	}
 
@@ -69,6 +70,20 @@ internal sealed class Es1EditorGame : EditorGame {
 
 	/// <inheritdoc/>
 	public override string UnrestrictedNote => "Each Cybrid hardpoint offers any HERC weapon.";
+
+	/// <summary>Draws the choice of <see cref="Es1EditorSettings.BaseGameOnly"/>, on an install that has the Expansion Pack.</summary>
+	public override void DrawOwnSettings() {
+		if (!_content.Build.IsExpansion) {
+			return;
+		}
+
+		bool baseOnly = _settings.BaseGameOnly;
+		if (ImGui.Checkbox("Base game content only", ref baseOnly)) {
+			_settings.BaseGameOnly = baseOnly;
+		}
+
+		EditorText.Tooltip("The editor offers nothing that needs the Expansion Pack. If a mission already has something that does, \"Problems\" lists it.");
+	}
 
 	/// <inheritdoc/>
 	public override string Controls =>
@@ -195,6 +210,7 @@ internal sealed class Es1EditorGame : EditorGame {
 	/// <param name="owner"><inheritdoc cref="EditorGame.DrawPanels" path="/param[@name='owner']/node()"/></param>
 	public override void DrawPanels(ViewportInput input, Vector2 display, float top, nint owner) {
 		if (_mission is { } mission) {
+			mission.FollowSettings();
 			mission.Outliner.Draw(display, top);
 			mission.Properties.Draw(display, top);
 			mission.Settings.Draw();

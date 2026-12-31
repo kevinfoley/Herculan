@@ -74,7 +74,7 @@ internal sealed class Es1UnitPlacer(int row, Es1MissionDocument source, Es1Units
 internal sealed class Es1UnitTab(string label, int row, Es1UnitCatalog catalog, Func<Es1EditorMission> mission, string? note = null)
 		: PlacerTab(label, catalog.Of(row).Select(entry => new UnitEntry(entry.Type, entry.Name)), () => mission().Placers[row], note) {
 	/// <inheritdoc/>
-	public override bool Offers(int typeIndex, Team team) => Es1UnitCatalog.Offers(row, typeIndex, team);
+	public override bool Offers(int typeIndex, Team team) => catalog.Offers(row, typeIndex, team);
 
 	/// <summary>Stands the ghost as the add stands its unit: a HERC at its ride height, a flyer at the default altitude and a structure on the ground.</summary>
 	/// <param name="typeIndex"><inheritdoc cref="PlacerTab.StandGhost" path="/param[@name='typeIndex']/node()"/></param>

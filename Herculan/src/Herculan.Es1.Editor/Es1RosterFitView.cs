@@ -14,7 +14,7 @@ internal sealed class Es1RosterFitView(MachineFitter fitter, RosterTypeEditor ty
 		LoadoutPresetView presets, HardpointHighlight highlight) : RosterFitView(fitter, types, tableEditor, presets, highlight) {
 	/// <inheritdoc/>
 	protected override IEnumerable<int> Choices(PlacedObject placed) => catalog.Of(placed.Key.Row).Select(entry => entry.Type)
-		.Where(type => Es1UnitCatalog.Offers(placed.Key.Row, type, placed.Team));
+		.Where(type => catalog.Offers(placed.Key.Row, type, placed.Team));
 
 	/// <inheritdoc/>
 	protected override string NameOf(PlacedObject placed, int type) => catalog.NameOf(placed.Key.Row, type);

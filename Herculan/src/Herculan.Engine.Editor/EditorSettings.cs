@@ -101,14 +101,14 @@ public abstract class EditorSettings {
 	/// saved as they are clicked, so a Cancel does not take one back.
 	/// </summary>
 	/// <param name="CybridLoadouts"><inheritdoc cref="EditorSettings.CybridLoadouts" path="/summary/node()"/></param>
-	public sealed record PanelValues(CybridLoadouts CybridLoadouts);
+	public record PanelValues(CybridLoadouts CybridLoadouts);
 
-	/// <summary>The values the settings panel edits, as they stand.</summary>
-	public PanelValues EditedValues() => new(CybridLoadouts);
+	/// <summary>The values the settings panel edits, as they stand. A game with settings of its own answers a record that adds them.</summary>
+	public virtual PanelValues EditedValues() => new(CybridLoadouts);
 
 	/// <summary>Puts back the values the settings panel edits, the other half of Cancel.</summary>
 	/// <param name="values">The values.</param>
-	public void Restore(PanelValues values) => CybridLoadouts = values.CybridLoadouts;
+	public virtual void Restore(PanelValues values) => CybridLoadouts = values.CybridLoadouts;
 }
 
 /// <summary><see cref="WindowPlacement"/> in a shape the settings file holds.</summary>

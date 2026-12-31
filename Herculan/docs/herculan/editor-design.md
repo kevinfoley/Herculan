@@ -9,7 +9,7 @@ Both games' editors are built from the same tools, views and document code, spli
 - **Shared code states what it needs, not which game it serves.** Where the games differ by a number, a name or a rule, the game's schema or its derived class supplies it, and the answer may be "none". Where they differ in what the designer decides, such as ES2's list of orders and ES1's one order, each game has a section of its own. A shared view with a branch for each game should be two sections.
 - **ES1's rows have ES2's row numbers**, so a selection, a field and an undo step mean the same in both games. All eleven of ES1's rows are also ES2's, in the same order.
 - **The editor on its own is one program for both games**, as the game is (the user's choice). It holds a list of the games' editors and tests no game by name.
-- **What an ES1 mission needs the Expansion Pack for is found, not set.** The editor works it out from the records and says so in the "Mission" panel and on saving. On an install without the Expansion Pack, the editor does not offer what only the Expansion Pack has.
+- **What an ES1 mission needs the Expansion Pack for is found, not set.** The editor works it out from the records and says so in the "Mission" panel and on saving. On an install without the Expansion Pack, the editor does not offer what only the Expansion Pack has. The "Base game content only" setting makes it do the same on an install that has it. That is the editor's setting, not the mission's, since an `.MSN` has no place for it.
 
 Rejected alternatives:
 

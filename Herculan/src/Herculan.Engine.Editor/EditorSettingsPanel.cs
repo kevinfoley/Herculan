@@ -19,15 +19,18 @@ public sealed class EditorSettingsPanel : FloatingWindow {
 
 	private readonly EditorSettings _settings;
 	private readonly string _unrestrictedNote;
+	private readonly Action _drawOwn;
 
 	/// <summary>The values as they stood when the panel opened; non-null exactly while it is open.</summary>
 	private EditorSettings.PanelValues? _snapshot;
 
 	/// <param name="settings">The live settings.</param>
 	/// <param name="unrestrictedNote">What the game's Cybrid hardpoints offer under Unrestricted, shown as its tooltip.</param>
-	public EditorSettingsPanel(EditorSettings settings, string unrestrictedNote) {
+	/// <param name="drawOwn">Draws the settings only this game has (<see cref="EditorGame.DrawOwnSettings"/>).</param>
+	public EditorSettingsPanel(EditorSettings settings, string unrestrictedNote, Action drawOwn) {
 		_settings = settings;
 		_unrestrictedNote = unrestrictedNote;
+		_drawOwn = drawOwn;
 	}
 
 	/// <summary>
@@ -80,6 +83,7 @@ public sealed class EditorSettingsPanel : FloatingWindow {
 			}
 
 			EditorText.Tooltip(_unrestrictedNote);
+			_drawOwn();
 			ImGui.Separator();
 
 			Span<float> widths = [ButtonRow.LabelWidth("Save"), ButtonRow.LabelWidth("Cancel")];

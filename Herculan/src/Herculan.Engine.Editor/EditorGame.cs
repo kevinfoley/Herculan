@@ -165,6 +165,10 @@ public abstract class EditorGame : IDisposable {
 	/// <summary>The game's windows that float over the shown mission, open or not; none without one.</summary>
 	public abstract IReadOnlyList<FloatingWindow> Windows { get; }
 
+	/// <summary>Draws the settings only this game has, inside the open "Editor Settings" window; none by default.</summary>
+	public virtual void DrawOwnSettings() {
+	}
+
 	/// <summary>Draws the choice of difficulty Play plays at, inside the open Play menu.</summary>
 	public abstract void DrawDifficulty();
 

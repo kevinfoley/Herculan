@@ -64,6 +64,9 @@ internal sealed class Es1ProblemText : MissionProblemText {
 		MissionCheckKind.ExpansionWeapon => $"{who} carries a weapon that only the Expansion Pack has: {_weaponName(found.Value)}.",
 		MissionCheckKind.ExpansionArrival =>
 			$"{who} brings its groups in {Es1Arrivals.Kind((short)found.Value)}, which only the Expansion Pack does.",
+		MissionCheckKind.OverBaseMarkers =>
+			$"Over the base game's map marker limit ({Es1ObjectLimits.BaseMarkerCap}) by {found.Value - Es1ObjectLimits.BaseMarkerCap}, so the "
+			+ "mission can crash the vanilla base game: remove HERCs, flyers or structures, or waypoints from the squad's route.",
 		_ => null,
 	};
 

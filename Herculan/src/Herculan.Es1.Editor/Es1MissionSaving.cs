@@ -67,9 +67,8 @@ internal sealed class Es1MissionSaving(string installRoot, GameContent shellCont
 	/// <inheritdoc/>
 	protected override string MissionFolder => CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.MissionFolder);
 
-	/// <summary>Whether the mission needs the Expansion Pack, on an install that has it.</summary>
-	protected override string? BundleNote =>
-		expansion && Mission is Es1EditorMission { NeedsExpansion: true } ? "This mission needs the Expansion Pack to play." : null;
+	/// <summary>Why the mission does not suit the base game, on an install that has the Expansion Pack.</summary>
+	protected override string? BundleNote => expansion ? (Mission as Es1EditorMission)?.WhyNotBaseGame() : null;
 
 	/// <inheritdoc/>
 	protected override bool HasText => Languages.Any();

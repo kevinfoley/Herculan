@@ -27,9 +27,13 @@ internal sealed class Es1EditorMission : OpenMission {
 	// The kinds of the theater whose library they were read from.
 	private (IReadOnlyList<MeshBuild?> Models, IReadOnlyList<Es1ZoneShapeKind> Kinds)? _kinds;
 
+	// The two lists of what the mission check finds, and whether they were last filled for the Expansion Pack.
+	private readonly ProblemSection _problems, _needs;
+	private bool _checkedForExpansion;
+
 	private Es1EditorMission(Es1EditorContent content, string name, Es1MissionDocument source) : base(name) {
 		_content = content;
-		var (_, simulator, build, builder, tables, catalog, offers, presets, zones) = content;
+		var (_, simulator, build, builder, tables, catalog, offers, presets, zones, _) = content;
 		Source = source;
 		Scene = LoadScene();
 		var units = new Es1Units(builder);
@@ -80,7 +84,8 @@ internal sealed class Es1EditorMission : OpenMission {
 		var texts = new Es1TextEditor(source, History, Sync);
 		Text = new Es1TextWindow(() => Name, source, texts, labels, build.IsExpansion);
 		var settings = new Es1MissionSettingsEditor(source, History, Sync, ReloadScene);
-		Settings = new Es1MissionSettingsWindow(() => Name, settings, zones, build.TheaterCount, () => IsCampaign(Name), build.IsExpansion, About);
+		Settings = new Es1MissionSettingsWindow(() => Name, settings, zones, () => content.TheatersOffered, () => IsCampaign(Name),
+			build.IsExpansion ? BaseGameNote : null, About);
 		var sentences = new PresenceSentences(labels);
 		ZoneShapes = new Es1ZoneShapeEditor(source, zones,
 			zone => zone < 0 ? new Es1ZoneDat() : Es1ZoneScene.ReadZone(simulator, zone), History, Sync, Selection, ShowShapes);
@@ -95,7 +100,7 @@ internal sealed class Es1EditorMission : OpenMission {
 		var writeEditor = new Es1VariableWriteEditor(source, History, Sync);
 		var writes = new Es1VariableWriteView(source, writeEditor, labels);
 		var trigger = new Es1TriggerView(Index, actions, Selection, links,
-			new Es1TriggerThenList(Index, actions, links, writes, tables.PicksArrival));
+			new Es1TriggerThenList(Index, actions, links, writes, tables.PicksArrival, () => content.OffersExpansion));
 		var placed = new Es1ObjectView(Index, Rules, links, Mover, team, deleter, members, presentWhen, presence, tableView, actions,
 			new StartingConditionField(startingConditions, sentences), heading, rosterTypes,
 			new LoadoutView(tableEditor, randomTables, links,
@@ -121,14 +126,15 @@ internal sealed class Es1EditorMission : OpenMission {
 			new SelectionView<Es1ZoneShapeSelection>("Zone shape", selected => selected.Index < Scene.Shapes.Count, selected => shape.Draw(selected.Index)),
 			new SelectionView<ConditionSelection>("Condition", _ => true, selected => condition.Draw(selected.Guid)),
 		]);
-		var problems = new ProblemSection(Index, Selection, () => EditorFinding.List(Check(), Index), Worded);
-		var needs = new ProblemSection(Index, Selection, () => EditorFinding.List(build.IsExpansion ? Needs() : [], Index), Worded,
+		_checkedForExpansion = content.OffersExpansion;
+		_problems = new ProblemSection(Index, Selection, () => EditorFinding.List(Check(), Index), Worded);
+		_needs = new ProblemSection(Index, Selection, () => EditorFinding.List(content.OffersExpansion ? Needs() : [], Index), Worded,
 			"Needs the Expansion Pack");
-		Sync.Rebuilt += problems.Recheck;
-		Sync.Rebuilt += needs.Recheck;
+		Sync.Rebuilt += _problems.Recheck;
+		Sync.Rebuilt += _needs.Recheck;
 		Outliner = new MissionOutliner([
-			problems,
-			needs,
+			_problems,
+			_needs,
 			new GroupSection(Index, Selection, Names, "Structures"),
 			new RecordSection(Index, Selection, "Trigger areas", "areas", MissionSchema.AreaRow, Names.Area,
 				guid => new AreaSelection(guid), () => AreaPlacing.DrawStartButtons(small: true)),
@@ -154,19 +160,37 @@ internal sealed class Es1EditorMission : OpenMission {
 	public Es1ZoneScene Scene { get; private set; }
 
 	/// <summary>What the mission check finds in the mission as it is.</summary>
-	private List<MissionCheckFinding> Check() => Es1MissionCheck.Run(Source.Layout, Source.Mission, _content.Tables.PicksArrival);
+	private List<MissionCheckFinding> Check() => Es1MissionCheck.Run(Source.Layout, Source.Mission, _content.OffersExpansion);
 
-	// What in the mission the base game does not have. On an install without the Expansion Pack these are problems too.
-	private List<MissionCheckFinding> Needs() => Es1MissionCheck.ExpansionNeeds(Source.Layout, Source.Mission);
+	/// <summary>Checks the mission again when <see cref="Es1EditorSettings.BaseGameOnly"/> has changed. Call once per frame.</summary>
+	public void FollowSettings() {
+		if (_checkedForExpansion != _content.OffersExpansion) {
+			_checkedForExpansion = _content.OffersExpansion;
+			_problems.Recheck();
+			_needs.Recheck();
+		}
+	}
 
-	/// <summary>Whether anything in the mission needs the Expansion Pack.</summary>
-	public bool NeedsExpansion => Needs().Count > 0;
+	// What keeps the mission off the base game. Where the Expansion Pack's content is not offered, Check finds these as problems.
+	private List<MissionCheckFinding> Needs() => Es1MissionCheck.NotForBaseGame(Source.Layout, Source.Mission);
+
+	/// <summary>Why the mission does not suit the base game, in a sentence, or null when it does.</summary>
+	public string? WhyNotBaseGame() => Needs() switch {
+		{ Count: 0 } => null,
+		var needs when needs.All(need => need.Kind == MissionCheckKind.OverBaseMarkers) => "This mission has more map markers than the base game allows.",
+		_ => "This mission needs the Expansion Pack to play.",
+	};
+
+	// Whether the mission suits the base game, and where what keeps it off is listed.
+	private string BaseGameNote() => WhyNotBaseGame() is { } why
+		? $"{why} See \"{(_content.OffersExpansion ? "Needs the Expansion Pack" : "Problems")}\" in the \"Mission\" panel."
+		: "This mission plays on the base game.";
 
 	/// <summary>The mission check's findings as the "Problems" list words them.</summary>
 	public IReadOnlyList<string> Problems() =>
 		EditorFinding.List(Check(), Index).Select(Worded).ToList();
 
-	private string Worded(EditorFinding finding) => Es1ProblemText.Of(finding, Names, Source.Layout, _content.Offers.WeaponName, _content.Tables.PicksArrival);
+	private string Worded(EditorFinding finding) => Es1ProblemText.Of(finding, Names, Source.Layout, _content.Offers.WeaponName, _content.OffersExpansion);
 
 	/// <summary>Raised once <see cref="Scene"/> is another, for whatever has it uploaded.</summary>
 	public event Action? SceneChanged;

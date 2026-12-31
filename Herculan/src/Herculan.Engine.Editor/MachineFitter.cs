@@ -61,6 +61,12 @@ public abstract class MachineFitter(MissionDocument source, EditHistory history,
 	/// <param name="chassis">The chassis.</param>
 	public abstract IEnumerable<int> UnrestrictedWeaponsFor(int chassis);
 
+	/// <summary>Why a Cybrid's hardpoint does not offer a weapon it holds, in a few words shown after the weapon's name.</summary>
+	/// <param name="chassis">The chassis.</param>
+	/// <param name="weapon">The weapon id.</param>
+	public virtual string WhyNotOffered(int chassis, short weapon) =>
+		CybridUnrestricted ? WhyNotOfferedUnrestricted(chassis, weapon) : "not from a vanilla mission";
+
 	/// <summary>Why the hardpoints of a Cybrid chassis do not offer a weapon under Unrestricted, in a few words.</summary>
 	/// <param name="chassis">The chassis.</param>
 	/// <param name="weapon">The weapon id.</param>

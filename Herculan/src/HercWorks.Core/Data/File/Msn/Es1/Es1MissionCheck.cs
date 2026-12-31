@@ -47,6 +47,20 @@ public static class Es1MissionCheck {
 	}
 
 	/// <summary>
+	/// Finds everything that keeps a mission off the base game: what needs the Expansion Pack (<see cref="ExpansionNeeds"/>), and map
+	/// markers past the base game's limit. The markers are apart because this engine plays such a mission without the Expansion Pack
+	/// and leaves the markers past the limit out, where the base game can crash.
+	/// </summary>
+	/// <param name="layout">The mission layout.</param>
+	/// <param name="file">The mission file.</param>
+	public static List<MissionCheckFinding> NotForBaseGame(Es1MissionLayout layout, Es1MissionFile file) {
+		var check = new Checker(layout, file);
+		check.ExpansionNeeds();
+		check.BaseMarkers();
+		return check.Findings;
+	}
+
+	/// <summary>
 	/// Whether a mission type asks about the squad's target, in the status or in the report the mission ends with
 	/// (docs/es1/simulation/mission-status.md#what-the-retail-missions-give-the-tests).
 	/// </summary>
@@ -280,6 +294,15 @@ public static class Es1MissionCheck {
 		private void Type(int row, short guid, short type, short condition) {
 			if (Es1ExpansionContent.IsType(row, type)) {
 				Add(MissionCheckKind.ExpansionType, row, guid, $"type {type} is the Expansion Pack's.", type, some: condition != -1);
+			}
+		}
+
+		/// <summary>Finds a mission with more markers than the base game's command screen builds.</summary>
+		public void BaseMarkers() {
+			int markers = Es1ObjectLimits.Markers(layout);
+			if (markers > Es1ObjectLimits.BaseMarkerCap) {
+				Add(MissionCheckKind.OverBaseMarkers, MissionCheckFinding.MissionRow, -1,
+					$"it needs {markers} command screen markers, the squad's included; the base game's DBSIM builds {Es1ObjectLimits.BaseMarkerCap}.", markers);
 			}
 		}
 

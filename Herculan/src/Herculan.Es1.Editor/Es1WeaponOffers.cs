@@ -17,8 +17,8 @@ namespace Herculan.Es1.Editor;
 /// </summary>
 /// <param name="shell">The shell's volumes, which hold the missions, the hangar's layouts and the weapons' names.</param>
 /// <param name="builder">What the units are built from, whose chassis have the hardpoint lists.</param>
-/// <param name="settings">Whose Cybrid Loadouts choice is followed.</param>
-internal sealed class Es1WeaponOffers(GameContent shell, Es1UnitBuilder builder, EditorSettings settings) {
+/// <param name="settings">Whose Cybrid Loadouts choice and <see cref="Es1EditorSettings.BaseGameOnly"/> are followed.</param>
+internal sealed class Es1WeaponOffers(GameContent shell, Es1UnitBuilder builder, Es1EditorSettings settings) {
 	private readonly Lazy<Es1HercArt> _art = new(() => Es1HercArt.Load(shell, builder.Globals.Build.IsExpansion));
 	private readonly Lazy<RetailMountFits> _fits = new(() => RetailMountFits.Scan(Es1EditorMission.List(shell)
 		.Select(name => shell.ReadArchived(Es1MissionFiles.MissionFolder, name) is { } bytes ? new Es1MissionFileTransformer().Parse(bytes) : null)
@@ -30,20 +30,33 @@ internal sealed class Es1WeaponOffers(GameContent shell, Es1UnitBuilder builder,
 	/// <summary>Whether the setting is Unrestricted.</summary>
 	public bool Unrestricted => settings.CybridLoadouts == CybridLoadouts.Unrestricted;
 
-	/// <summary>Every weapon the install has, an empty hardpoint last.</summary>
-	public IReadOnlyList<int> All { get; } = [.. Enumerable.Range(0, builder.Globals.Build.IsExpansion ? 22 : 17)
-		.Where(weapon => weapon != Es1WeaponMounts.NoWeapon), Es1WeaponMounts.NoWeapon];
+	// Every weapon the install has, an empty hardpoint last, and those of them the base game has.
+	private readonly int[] _all = Weapons(builder.Globals.Build.IsExpansion ? 22 : 17), _base = Weapons(17);
+
+	/// <summary>Every weapon a mission is offered, an empty hardpoint last.</summary>
+	public IReadOnlyList<int> All => settings.BaseGameOnly ? _base : _all;
+
+	private static int[] Weapons(int count) =>
+		[.. Enumerable.Range(0, count).Where(weapon => weapon != Es1WeaponMounts.NoWeapon), Es1WeaponMounts.NoWeapon];
+
+	/// <summary>Whether a weapon is left out because <see cref="Es1EditorSettings.BaseGameOnly"/> is on.</summary>
+	/// <param name="weapon">The weapon id.</param>
+	public bool LeftOut(int weapon) => settings.BaseGameOnly && weapon >= Es1ExpansionContent.FirstWeapon;
 
 	/// <summary>The fit slots a chassis's hardpoints draw from, ascending.</summary>
 	/// <param name="chassis">The chassis.</param>
 	public IReadOnlyList<int> Hardpoints(int chassis) => builder.MechType((short)chassis)?.GunLayout?.Hardpoints?
 		.Select(hardpoint => (int)hardpoint.LoadoutSlot).Where(slot => slot is >= 0 and < RosterFit.Slots).Distinct().Order().ToList() ?? [];
 
-	/// <summary>The weapons a fit slot offers, an empty hardpoint last.</summary>
+	/// <summary>
+	/// The weapons a fit slot offers, an empty hardpoint last. A Cybrid's slot that retail missions fit only the Expansion Pack's
+	/// weapons on can still be emptied when those are left out.
+	/// </summary>
 	/// <param name="chassis">The chassis.</param>
 	/// <param name="slot">The fit slot.</param>
 	public IEnumerable<int> Offered(int chassis, int slot) => Es1UnitGroups.IsCybrid(chassis)
-		? Unrestricted ? All : All.Where(weapon => _fits.Value.Weapons(chassis, slot).Contains((short)weapon))
+		? Unrestricted ? All : All.Where(weapon => _fits.Value.Weapons(chassis, slot).Contains((short)weapon)
+			|| (weapon == Es1WeaponMounts.NoWeapon && _fits.Value.Weapons(chassis, slot).Any(fit => LeftOut(fit))))
 		: All.Where(weapon => weapon == Es1WeaponMounts.NoWeapon || _art.Value.Find((short)weapon, (short)slot, (short)chassis) != null);
 
 	/// <summary>The ammunition type retail records carry most often with a weapon in a slot, or null where none fits it there.</summary>

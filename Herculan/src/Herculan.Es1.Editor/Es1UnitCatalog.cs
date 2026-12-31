@@ -16,10 +16,13 @@ namespace Herculan.Es1.Editor;
 /// </summary>
 internal sealed class Es1UnitCatalog {
 	private readonly Dictionary<int, IReadOnlyList<(int Type, string Name)>> _types = new();
+	private readonly Es1EditorSettings _settings;
 
 	/// <param name="content">The simulator's volumes.</param>
 	/// <param name="builder">What the units are built from.</param>
-	public Es1UnitCatalog(GameContent content, Es1UnitBuilder builder) {
+	/// <param name="settings">Whose <see cref="Es1EditorSettings.BaseGameOnly"/> is followed.</param>
+	public Es1UnitCatalog(GameContent content, Es1UnitBuilder builder, Es1EditorSettings settings) {
+		_settings = settings;
 		bool expansion = builder.Globals.Build.IsExpansion;
 		var strings = Es1LanguageStrings.Load(content);
 		_types[MissionSchema.MechRow] = Read(content, "MECHS.NAM", (type, data) => expansion
@@ -34,7 +37,7 @@ internal sealed class Es1UnitCatalog {
 			.Select(type => ((int)type.Type, Label(strings?.Text(Es1MfdStatusScreen.BaseGroup, type.Index), type.Type))).ToList();
 	}
 
-	/// <summary>The types a roster row is offered, in type order.</summary>
+	/// <summary>The types the install has for a roster row, in type order. <see cref="Offers"/> says which are offered.</summary>
 	/// <param name="row">The roster row.</param>
 	public IReadOnlyList<(int Type, string Name)> Of(int row) => _types[row];
 
@@ -45,13 +48,14 @@ internal sealed class Es1UnitCatalog {
 
 	/// <summary>
 	/// Whether a type is listed for a team: every type is, but the Cybrids are not offered the chassis the player pilots, this
-	/// editor's choice, as in Earthsiege 2.
+	/// editor's choice, as in Earthsiege 2, and <see cref="Es1EditorSettings.BaseGameOnly"/> leaves out the Expansion Pack's.
 	/// </summary>
 	/// <param name="row">The roster row.</param>
 	/// <param name="type">The type.</param>
 	/// <param name="team">The team.</param>
-	public static bool Offers(int row, int type, Team team) =>
-		row != MissionSchema.MechRow || team != Team.Cybrid || Es1UnitGroups.IsCybrid(type);
+	public bool Offers(int row, int type, Team team) =>
+		(row != MissionSchema.MechRow || team != Team.Cybrid || Es1UnitGroups.IsCybrid(type))
+		&& !(_settings.BaseGameOnly && Es1ExpansionContent.IsType(row, (short)type));
 
 	// The types of a name list that have a data file, each named by its number and file.
 	private static List<(int Type, string Name)> Read(GameContent content, string list, Func<int, byte[], string?> name) {

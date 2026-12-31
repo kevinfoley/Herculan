@@ -39,7 +39,7 @@ internal sealed class Es1GroupSlotsView(Es1MissionDocument source, MissionIndex 
 	protected override string? TypeFailure(PlannedGroup group) => group.MemberRow == MissionSchema.MechRow ? fitter.Failure : types.Failure;
 
 	private IEnumerable<SlotType> Offered(PlannedGroup group) => placers.ContainsKey(group.MemberRow)
-		? catalog.Of(group.MemberRow).Where(entry => Es1UnitCatalog.Offers(group.MemberRow, entry.Type, group.Team))
+		? catalog.Of(group.MemberRow).Where(entry => catalog.Offers(group.MemberRow, entry.Type, group.Team))
 			.Select(entry => new SlotType(entry.Type, entry.Name))
 		: [];
 }

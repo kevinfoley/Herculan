@@ -123,7 +123,7 @@ public sealed class MachineFitView {
 		bool foreign = cybrid && !fixedWeapon && !options.Contains(held);
 		string current = WeaponName(weapon);
 		if (foreign) {
-			current += $" ({(Unrestricted ? _fitter.WhyNotOfferedUnrestricted(chassis, held) : "not from a vanilla mission")})";
+			current += $" ({_fitter.WhyNotOffered(chassis, held)})";
 		}
 
 		// A hardpoint whose only offer is what it holds, such as one retail missions always leave empty, has no choice to make.

@@ -134,7 +134,7 @@ public sealed class EditorHost {
 		_flyNearPlane = _camera.NearPlane;
 		_flyFarPlane = _camera.FarPlane;
 		_padPointer = new GamepadPointer { Settings = game.PadPointer };
-		_settingsPanel = new EditorSettingsPanel(_settings, game.UnrestrictedNote);
+		_settingsPanel = new EditorSettingsPanel(_settings, game.UnrestrictedNote, game.DrawOwnSettings);
 		_help = new HelpWindow(game.OpenManual, () => _imgui?.RadialFont, () => _imgui?.ItalicFont);
 		_volBrowser = new MissionBrowser("Load from VOL", "The install's archives hold no missions.",
 			() => MissionBrowser.Archived(game.ListMissions()));

@@ -206,8 +206,12 @@ A mission also holds at most 80 HERCs, flyers and structures together, and the c
 
 Some theaters, zones, HERCs, flyers, structures and weapons come only with the Expansion Pack, and so do arrivals on foot and by drop pod. The editor offers them only on an install that has it.
 
-On such an install, "Needs the Expansion Pack" in the "Mission" panel lists the Expansion Pack content a mission uses, and the editor tells you when you save. On an install without the Expansion Pack, that content is listed under "Problems".
+To make a mission for the base game on such an install, turn on Editor Settings > "Base game content only". The editor then offers only what the base game has, and lists anything in the mission that the base game does not have under "Problems". The setting stays on for every mission until you turn it off.
 
-The mission's name decides where it plays: a name that starts with `S2_` or `B1_` plays in the Expansion Pack's BATTLESET 2, and any other in the original campaign.
+With the setting off, "Needs the Expansion Pack" in the "Mission" panel lists the Expansion Pack content the mission uses, and map markers over the base game's limit. Mission Settings > General says whether the mission plays on the base game. The editor also tells you when you save or export. On an install without the Expansion Pack, that content is listed under "Problems".
+
+With the Expansion Pack, a mission whose name starts with `S2_` or `B1_` uses BATTLESET 2's music, starting HERCs and autocannon damage, which drops with distance. Any other name uses the original's. The base game plays every name alike.
+
+A mission replaces a campaign mission only when it is saved under that mission's name.
 
 [Sharing a mission](editor-manual-shared.md#sharing-a-mission)

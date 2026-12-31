@@ -21,8 +21,8 @@ internal sealed record Es1NewMissionRequest(string Name, short Zone, short Theat
 /// </summary>
 /// <param name="saving"><inheritdoc cref="NewMissionDialog(MissionSaving)" path="/param[@name='saving']/node()"/></param>
 /// <param name="zones">The install's zones.</param>
-/// <param name="theaterCount">How many theaters the install's build has.</param>
-internal sealed class Es1NewMissionDialog(MissionSaving saving, Es1ZoneCatalog zones, int theaterCount) : NewMissionDialog(saving) {
+/// <param name="theatersOffered"><inheritdoc cref="Es1MissionSettingsWindow" path="/param[@name='theatersOffered']/node()"/></param>
+internal sealed class Es1NewMissionDialog(MissionSaving saving, Es1ZoneCatalog zones, Func<int> theatersOffered) : NewMissionDialog(saving) {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float ChoiceWidth = 160f, DotRadius = 2.5f, PictureMargin = 8f;
 
@@ -35,10 +35,10 @@ internal sealed class Es1NewMissionDialog(MissionSaving saving, Es1ZoneCatalog z
 		+ $@"MSN\<name>{Shell.Es1SavedMissions.MissionExtension}.";
 
 	/// <inheritdoc/>
-	protected override bool CanCreate => zones.Zones.Count > 0;
+	protected override bool CanCreate => zones.Offered.Count > 0;
 
 	/// <summary>Reads the zones, the first time.</summary>
-	protected override void LoadChoices() => _ = zones.Zones;
+	protected override void LoadChoices() => _ = zones.Offered;
 
 	/// <inheritdoc/>
 	protected override bool ChoicesMade() => true;
@@ -47,24 +47,28 @@ internal sealed class Es1NewMissionDialog(MissionSaving saving, Es1ZoneCatalog z
 	protected override NewMissionRequest Request(string name) => new Es1NewMissionRequest(name, Chosen.Zone, _theater, _time, _visibility);
 
 	// Only read while the install has zones.
-	private Es1ZoneChoice Chosen => zones.Zones[Math.Clamp(_zone, 0, zones.Zones.Count - 1)];
+	private Es1ZoneChoice Chosen => zones.Offered[Math.Clamp(_zone, 0, zones.Offered.Count - 1)];
 
 	/// <inheritdoc/>
 	protected override void DrawChoices(nint owner) {
 		ImGui.TextUnformatted("Zone:");
-		DrawZoneList(zones.Zones.Count, i => zones.Zones[i].Label, "The install has no zones.", ref _zone);
+		DrawZoneList(zones.Offered.Count, i => zones.Offered[i].Label, "The install has no zones.", ref _zone);
 		Spacer();
 		float width = ScaledImGui.Scaled(ChoiceWidth);
-		_theater = Es1MissionSettingsWindow.Choose("Theater:", "##theater", Es1MissionSettingsWindow.Theaters.Take(theaterCount).ToList(), _theater, width) ?? _theater;
+		int theaters = theatersOffered();
+		if (_theater >= theaters) {
+			_theater = 0;
+		}
+
+		_theater = Es1MissionSettingsWindow.Choose("Theater:", "##theater", Es1MissionSettingsWindow.Theaters, _theater, width, theaters) ?? _theater;
 		_time = Es1MissionSettingsWindow.Choose("Time of day:", "##time", Es1MissionSettingsWindow.Times, _time, width) ?? _time;
 		_visibility = Es1MissionSettingsWindow.Choose("Visibility:", "##visibility", Es1MissionSettingsWindow.Visibilities, _visibility, width) ?? _visibility;
 		Spacer();
-		ImGui.TextWrapped("The mission is the player's HERC alone, with one waypoint to reach.");
 	}
 
 	/// <summary>Draws the zone's shapes from above, north up, each a dot, in a square that holds them all.</summary>
 	protected override void DrawPicture() {
-		if (zones.Zones.Count == 0) {
+		if (zones.Offered.Count == 0) {
 			return;
 		}
 

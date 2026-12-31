@@ -15,11 +15,11 @@ namespace Herculan.Es1.Editor;
 /// <param name="name">What the window calls the mission, which a Save As changes.</param>
 /// <param name="editor">Makes the edits.</param>
 /// <param name="zones">The install's zones.</param>
-/// <param name="theaterCount">How many theaters the install's build has.</param>
+/// <param name="theatersOffered">Answers how many theaters are offered (<see cref="Es1EditorContent.TheatersOffered"/>).</param>
 /// <param name="campaign">Whether the mission is one of the campaign's.</param>
-/// <param name="expansion">Whether the install has the Expansion Pack, and so a second Battleset.</param>
+/// <param name="baseGameNote">Answers whether the mission suits the base game, in a sentence. Null on an install without the Expansion Pack.</param>
 /// <param name="about">The mission's about file, whose fields come last.</param>
-internal sealed class Es1MissionSettingsWindow(Func<string> name, Es1MissionSettingsEditor editor, Es1ZoneCatalog zones, int theaterCount, Func<bool> campaign, bool expansion,
+internal sealed class Es1MissionSettingsWindow(Func<string> name, Es1MissionSettingsEditor editor, Es1ZoneCatalog zones, Func<int> theatersOffered, Func<bool> campaign, Func<string>? baseGameNote,
 		MissionAboutEditor about) : FloatingWindow {
 	// Where it first opens and how big, in pixels on a 100% display (ScaledImGui.Scaled).
 	private const float StartWidth = 460f, StartHeight = 915f;
@@ -44,8 +44,9 @@ internal sealed class Es1MissionSettingsWindow(Func<string> name, Es1MissionSett
 		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(StartWidth), ScaledImGui.Scaled(StartHeight)), ImGuiCond.FirstUseEver);
 		if (Begin("Mission Settings")) {
 			EditorText.Wrapped($"Mission {name()}");
-			if (expansion) {
-				EditorText.Note($"It plays in {Es1BattleSets.Of(name())}. {Es1BattleSets.NameNote}");
+			if (baseGameNote != null) {
+				EditorText.Note(baseGameNote());
+				EditorText.Note(Es1BattleSets.NameNote);
 			}
 
 			EditorText.Reason(editor.Failure, "Not changed: ");
@@ -78,7 +79,7 @@ internal sealed class Es1MissionSettingsWindow(Func<string> name, Es1MissionSett
 
 	private void DrawWorld() {
 		ImGui.Separator();
-		if (Choose("Theater:", "##theater", Theaters.Take(theaterCount).ToList(), editor[Es1HeaderWords.Theater]) is { } theater) {
+		if (Choose("Theater:", "##theater", Theaters, editor[Es1HeaderWords.Theater], offered: theatersOffered()) is { } theater) {
 			editor.Request(Es1HeaderWords.Theater, theater);
 		}
 
@@ -106,7 +107,7 @@ internal sealed class Es1MissionSettingsWindow(Func<string> name, Es1MissionSett
 		ImGui.SameLine();
 		ImGui.SetNextItemWidth(-1f);
 		if (EditorText.BeginCombo("##zone", editor.OwnShapes != null ? "The mission's own" : $"{zone}")) {
-			foreach (var choice in zones.Zones) {
+			foreach (var choice in zones.Offered) {
 				if (EditorText.WrappedSelectable(choice.Label, $"zone{choice.Zone}", choice.Zone == zone) && choice.Zone != zone) {
 					editor.Request(Es1HeaderWords.Zone, choice.Zone);
 					ImGui.CloseCurrentPopup();
@@ -137,14 +138,15 @@ internal sealed class Es1MissionSettingsWindow(Func<string> name, Es1MissionSett
 	/// <param name="choices">The choices, by value.</param>
 	/// <param name="current">The value now, which may be none of them.</param>
 	/// <param name="width">Its width, or -1 for the rest of the line.</param>
-	public static short? Choose(string label, string id, IReadOnlyList<string> choices, int current, float width = -1f) {
+	/// <param name="offered">How many of the choices, from the first, can be picked; null for all.</param>
+	public static short? Choose(string label, string id, IReadOnlyList<string> choices, int current, float width = -1f, int? offered = null) {
 		short? picked = null;
 		ImGui.AlignTextToFramePadding();
 		ImGui.TextUnformatted(label);
 		ImGui.SameLine();
 		ImGui.SetNextItemWidth(width);
 		if (EditorText.BeginCombo(id, current >= 0 && current < choices.Count ? choices[current] : $"{current}")) {
-			for (int i = 0; i < choices.Count; i++) {
+			for (int i = 0; i < (offered ?? choices.Count); i++) {
 				if (ImGui.Selectable(choices[i], i == current) && i != current) {
 					picked = (short)i;
 				}

@@ -24,13 +24,19 @@ internal sealed record Es1ZoneChoice(short Zone, IReadOnlyList<(int X, int Y)> S
 /// </summary>
 /// <param name="shellContent">The shell's volumes, which hold the missions.</param>
 /// <param name="simulatorContent">The simulator's volumes, which hold the zones.</param>
-internal sealed class Es1ZoneCatalog(GameContent shellContent, GameContent simulatorContent) {
+/// <param name="settings">Whose <see cref="Es1EditorSettings.BaseGameOnly"/> is followed.</param>
+internal sealed class Es1ZoneCatalog(GameContent shellContent, GameContent simulatorContent, Es1EditorSettings settings) {
 	private const string Folder = "dat", Prefix = "ZONE", Extension = ".DAT";
 
-	private IReadOnlyList<Es1ZoneChoice>? _zones;
+	private IReadOnlyList<Es1ZoneChoice>? _zones, _baseZones;
 
 	/// <summary>Every zone the install holds that reads, in number order.</summary>
 	public IReadOnlyList<Es1ZoneChoice> Zones => _zones ??= Build();
+
+	/// <summary>The zones a mission is offered: all of them, or without the Expansion Pack's.</summary>
+	public IReadOnlyList<Es1ZoneChoice> Offered => settings.BaseGameOnly
+		? _baseZones ??= Zones.Where(choice => !Es1ExpansionContent.Zones.Contains(choice.Zone)).ToList()
+		: Zones;
 
 	/// <summary>A zone, or null for one the install does not have.</summary>
 	/// <param name="zone">The zone's number.</param>
