@@ -46,7 +46,9 @@ internal sealed class Es1MachineFitter(Es1MissionDocument source, EditHistory hi
 
 	/// <inheritdoc/>
 	public override string WhyNotOffered(int chassis, short weapon) =>
-		offers.LeftOut(weapon) ? "only in the Expansion Pack" : base.WhyNotOffered(chassis, weapon);
+		weapon == Es1WeaponOffers.GrenadeLauncher ? "fires nothing"
+			: offers.LeftOut(weapon) ? "only in the Expansion Pack"
+			: base.WhyNotOffered(chassis, weapon);
 
 	/// <inheritdoc/>
 	public override string WeaponName(int weapon) => offers.WeaponName(weapon);

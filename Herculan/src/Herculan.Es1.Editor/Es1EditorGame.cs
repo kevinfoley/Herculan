@@ -70,7 +70,7 @@ internal sealed class Es1EditorGame : EditorGame {
 	public override GamepadMouseSettings PadPointer { get; }
 
 	/// <inheritdoc/>
-	public override string UnrestrictedNote => "Each Cybrid hardpoint offers any HERC weapon.";
+	public override string UnrestrictedNote => "Each Cybrid hardpoint offers any HERC weapon except the GL, which fires nothing in the game.";
 
 	/// <summary>Draws the choice of <see cref="Es1EditorSettings.BaseGameOnly"/>, on an install that has the Expansion Pack.</summary>
 	public override void DrawOwnSettings() {

@@ -48,7 +48,7 @@ A HERC's "Cruise speed" sets how fast it walks when it is not fighting, as a sha
 
 ### Loadouts
 
-"Loadout" in the view of a HERC outside the squad sets the weapon on each hardpoint. For a Cybrid, Editor Settings > "Cybrid Loadouts" sets which weapons you can choose. "Vanilla" offers those the vanilla missions use on that hardpoint; "Unrestricted" offers any HERC weapon.
+"Loadout" in the view of a HERC outside the squad sets the weapon on each hardpoint. For a Cybrid, Editor Settings > "Cybrid Loadouts" sets which weapons you can choose. "Vanilla" offers those the vanilla missions use on that hardpoint; "Unrestricted" offers any HERC weapon except the GL (grenade launcher), which fires nothing in the game.
 
 ## Triggers
 

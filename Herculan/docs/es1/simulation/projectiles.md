@@ -143,7 +143,7 @@ That is the base game's reach at 10 frames a second ([the reach](#the-reach)). T
 
 ## The grenade
 
-**The grenade launcher spends a round and launches nothing.** `GrenadeMount_FireDispatch` takes a round off the magazine, unless the shot is free, and calls **`Grenade_FireNoOp` (`00007b44`)** with (throw distance, machine, angles, muzzle point, subtype) ([firing](weapon-mount-classes.md#firing)); it is a lone `RET 0x14`, which removes the five arguments and reads none, so the subtype it is passed, read from the record `GREN`'s projectile index 22 points past the table's end at ([the projectile index](../formats/weapons-dat-sim.md#the-projectile-index)), goes nowhere. ES2's `Grenade_FireNoOp` (`0040acac`) is a bare `RET` and its grenade class serves `LAEW`.
+**The grenade launcher spends a round and launches nothing.** `GrenadeMount_FireDispatch` takes a round off the magazine, unless the shot is free, and calls **`Grenade_FireNoOp` (`00007b44`)** with (throw distance, machine, angles, muzzle point, subtype) ([firing](weapon-mount-classes.md#firing)); it is a lone `RET 0x14`, which removes the five arguments and reads none, so the subtype it is passed, read from the record `GREN`'s projectile index 22 points past the table's end at ([the projectile index](../formats/weapons-dat-sim.md#the-projectile-index)), goes nowhere. The expansion's dispatch (`ES1XDBSIM 0000c6f8`) and throw (`ES1XDBSIM 00008da0`) do the same. ES2's `Grenade_FireNoOp` (`0040acac`) is a bare `RET` and its grenade class serves `LAEW`.
 
 The rest of the file is the class, as ES2's grenade module is:
 

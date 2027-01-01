@@ -13,7 +13,8 @@ namespace Herculan.Es1.Editor;
 /// What each hardpoint of ES1's HERCs offers, built once per editor run. A chassis the player pilots offers what ARMING lists for
 /// the mount, whatever the career has unlocked or in stock (docs/es1/shell/arming.md#the-weapon-list). No retail file says what a
 /// Cybrid's can take, so by the user's choice it offers the weapons the install's archived missions fit there
-/// (<see cref="RetailMountFits"/>), or under the "Cybrid Loadouts" setting's Unrestricted any HERC weapon.
+/// (<see cref="RetailMountFits"/>), or under the "Cybrid Loadouts" setting's Unrestricted any HERC weapon. No chassis offers
+/// <see cref="GrenadeLauncher"/>.
 /// </summary>
 /// <param name="shell">The shell's volumes, which hold the missions, the hangar's layouts and the weapons' names.</param>
 /// <param name="builder">What the units are built from, whose chassis have the hardpoint lists.</param>
@@ -30,14 +31,17 @@ internal sealed class Es1WeaponOffers(GameContent shell, Es1UnitBuilder builder,
 	/// <summary>Whether the setting is Unrestricted.</summary>
 	public bool Unrestricted => settings.CybridLoadouts == CybridLoadouts.Unrestricted;
 
-	// Every weapon the install has, an empty hardpoint last, and those of them the base game has.
+	/// <summary>The grenade launcher, which spends a round and launches nothing (docs/es1/simulation/projectiles.md#the-grenade).</summary>
+	public const int GrenadeLauncher = 5;
+
+	// Every weapon the install has but the grenade launcher, an empty hardpoint last, and those of them the base game has.
 	private readonly int[] _all = Weapons(builder.Globals.Build.IsExpansion ? 22 : 17), _base = Weapons(17);
 
-	/// <summary>Every weapon a mission is offered, an empty hardpoint last.</summary>
+	/// <summary>Every weapon a mission is offered, an empty hardpoint last; never <see cref="GrenadeLauncher"/>.</summary>
 	public IReadOnlyList<int> All => settings.BaseGameOnly ? _base : _all;
 
 	private static int[] Weapons(int count) =>
-		[.. Enumerable.Range(0, count).Where(weapon => weapon != Es1WeaponMounts.NoWeapon), Es1WeaponMounts.NoWeapon];
+		[.. Enumerable.Range(0, count).Where(weapon => weapon is not (Es1WeaponMounts.NoWeapon or GrenadeLauncher)), Es1WeaponMounts.NoWeapon];
 
 	/// <summary>Whether a weapon is left out because <see cref="Es1EditorSettings.BaseGameOnly"/> is on.</summary>
 	/// <param name="weapon">The weapon id.</param>

@@ -494,6 +494,21 @@
       "source": "es2_naming.py match ES1XDBSIM ES1DBSIM --only 000089a4"
     },
     {
+      "address": "00008da0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Grenade_FireNoOp",
+      "description": "RET 0x14, removing five arguments it does not read: ES1DBSIM's Grenade_FireNoOp (00007b44). es2_xref finds one call, from GrenadeMount_FireDispatch (0000c6f8): the grenade launcher launches nothing.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-grenade; ES1XDBSIM disassembly at 00008da0",
+      "verified": {
+        "bytes": "00008da0+3",
+        "sha1": "9e0c71f839a2",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "00008e64",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -965,6 +980,21 @@
         "sha1": "7ea7b1447a8e",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "0000c6f8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GrenadeMount_FireDispatch",
+      "description": "(mount, free-shot flag, machine) in stack order, callee-cleaned: ES1DBSIM's GrenadeMount_FireDispatch (0000afd4). WeaponMount_PrepareShot (0000c474) with its arguments; when the flag is 0, takes one off the rounds +0x7b; clears +0x46; calls Grenade_FireNoOp (00008da0)(the dword +0x81, machine, the shot's angles 000b6660, its muzzle point 000b6654, the projectile record's +2).",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-grenade; ES1XDBSIM disassembly at 0000c6f8",
+      "verified": {
+        "bytes": "0000c6f8+78",
+        "sha1": "c94602b1cecd",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
