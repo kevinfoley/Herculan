@@ -35,7 +35,7 @@ internal static class Es2SelectionViews {
 		var related = new RelatedObjectives(objectives, links);
 		var heading = new HeadingField(headings, Es2CampaignVariableLabels.Sentences);
 		var placed = new Es2ObjectView(index, rules, links, mover, team, deleter, members, presentWhen, presence, tableView, actions,
-			new StartingConditionField(startingConditions, Es2CampaignVariableLabels.Sentences), heading, machine,
+			new Es2StartingConditionField(startingConditions), heading, machine,
 			new Es2LoadoutView(tableEditor, tables, links, fit, tableView), related, new Es2RadarSettingField(radarSettings),
 			new Es2CruiseSpeedField(cruiseSpeeds));
 		var group = new Es2GroupView(index, rules, links, mover, team, presentWhen, presence, actions, sharers, heading,

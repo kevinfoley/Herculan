@@ -102,7 +102,7 @@ internal sealed class Es1EditorMission : OpenMission {
 		var trigger = new Es1TriggerView(Index, actions, Selection, links,
 			new Es1TriggerThenList(Index, actions, links, writes, tables.PicksArrival, () => content.OffersExpansion));
 		var placed = new Es1ObjectView(Index, Rules, links, Mover, team, deleter, members, presentWhen, presence, tableView, actions,
-			new StartingConditionField(startingConditions, sentences), heading, rosterTypes,
+			new Es1StartingConditionField(startingConditions, sentences), heading, rosterTypes,
 			new LoadoutView(tableEditor, randomTables, links,
 				new Es1RosterFitView(fitter, rosterTypes, tableEditor, catalog, Presets, Hardpoints, sentences), tableView),
 			new Es1RadarSettingField(radars, sentences), new Es1CruiseSpeedField(speeds, sentences), ordersView, writes);

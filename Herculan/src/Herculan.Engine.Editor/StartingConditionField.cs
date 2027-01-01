@@ -12,20 +12,19 @@ namespace Herculan.Engine.Editor;
 /// for each other condition of the mission that states another value, which is how the campaign carries a structure's
 /// destruction into a later mission (docs/retail/campaign-continuity.md). A flyer's record has none.
 /// </summary>
-public sealed class StartingConditionField {
+public abstract class StartingConditionField {
 	/// <summary>
 	/// A herc band: the lowest value in it, what it writes (the editor's choice of a value inside it; 100 and 50 are the only
-	/// two retail records state), its label and what it does.
+	/// two retail records state), its label and what it does, null for the one <see cref="BadlyDamagedEffect"/> describes.
 	/// </summary>
-	private sealed record Band(short Lowest, short Written, string Label, string Effect);
+	private sealed record Band(short Lowest, short Written, string Label, string? Effect);
 
 	// Highest first; a negative value reads as undamaged, as the game reads it.
 	private static readonly Band[] HercBands = [
 		new(80, 100, "Undamaged", "It starts undamaged."),
 		new(60, 70, "Lightly damaged", "It starts with light damage spread at random over its parts."),
 		new(40, 50, "Damaged", "It starts with damage spread at random over its parts."),
-		new(20, 30, "Badly damaged", "It starts with its reactor destroyed and heavy damage spread at random over its parts. It "
-			+ "leaves no salvage."),
+		new(20, 30, "Badly damaged", null),
 		new(short.MinValue, 0, "Wreck", "It starts as a wreck: down with a leg destroyed, it can't move or be targeted. It leaves "
 			+ "no salvage."),
 	];
@@ -35,10 +34,13 @@ public sealed class StartingConditionField {
 
 	private readonly NumberField _number = new();
 
-	public StartingConditionField(StartingConditionEditor editor, PresenceSentences sentences) {
+	protected StartingConditionField(StartingConditionEditor editor, PresenceSentences sentences) {
 		_editor = editor;
 		_sentences = sentences;
 	}
+
+	/// <summary>What starting badly damaged does to a herc: each game gives its destroyed reactor a different effect.</summary>
+	protected abstract string BadlyDamagedEffect { get; }
 
 	/// <summary>Draws a record's starting condition; nothing for a flyer or a record the layout no longer has.</summary>
 	/// <param name="key">The roster record.</param>
@@ -82,7 +84,8 @@ public sealed class StartingConditionField {
 			ImGui.EndCombo();
 		}
 
-		EditorText.Note(current == band.Written ? band.Effect : $"{band.Effect} Its record states {current}%.");
+		string effect = band.Effect ?? BadlyDamagedEffect;
+		EditorText.Note(current == band.Written ? effect : $"{effect} Its record states {current}%.");
 	}
 
 	// The percentage, typed, applied when the field lets go, and what it does: on the field's hover when undamaged, else as a note.

@@ -13,6 +13,17 @@ internal sealed class Es2RadarSettingField(RadarSettingEditor editor) : RadarSet
 }
 
 /// <summary>
+/// <see cref="StartingConditionField"/> for ES2, where a destroyed reactor slows the herc's walk
+/// (docs/retail/simulation/mech-locomotion.md#damage-effects-on-movement).
+/// </summary>
+internal sealed class Es2StartingConditionField(StartingConditionEditor editor)
+	: StartingConditionField(editor, Es2CampaignVariableLabels.Sentences) {
+	/// <inheritdoc/>
+	protected override string BadlyDamagedEffect => "It can still move and fight, but it starts with heavy damage spread at random "
+		+ "over its parts, and it walks at less than half speed. It leaves no salvage.";
+}
+
+/// <summary>
 /// <see cref="CruiseSpeedField"/> for ES2, each speed as the km/h it walks at
 /// (docs/retail/simulation/ai-navigation.md#drive-to-a-point--ai_drivetopoint-0041fac4).
 /// </summary>

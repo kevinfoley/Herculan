@@ -20,6 +20,17 @@ internal sealed class Es1RadarSettingField(RadarSettingEditor editor, PresenceSe
 }
 
 /// <summary>
+/// <see cref="StartingConditionField"/> for ES1, where a destroyed reactor slows the energy's recharge
+/// (docs/es1/simulation/mech-systems.md#the-systems-tick--mech_perticksystemsupdate-00014ee0).
+/// </summary>
+internal sealed class Es1StartingConditionField(StartingConditionEditor editor, PresenceSentences sentences)
+	: StartingConditionField(editor, sentences) {
+	/// <inheritdoc/>
+	protected override string BadlyDamagedEffect => "It can still move and fight, but it starts with heavy damage spread at random "
+		+ "over its parts, and its energy recharges at about a fifth of the normal rate. It leaves no salvage.";
+}
+
+/// <summary>
 /// <see cref="CruiseSpeedField"/> for ES1, each speed as a share of the chassis's top speed, which is how ES1's cockpit shows a
 /// speed (docs/es1/simulation/cockpit-throttle-gauge.md).
 /// </summary>
