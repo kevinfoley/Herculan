@@ -16,10 +16,14 @@ public sealed class HeadingEditor : RecordEditTool {
 
 	private readonly MissionDocument _source;
 
-	public HeadingEditor(MissionDocument source, EditHistory history, SceneSync sync)
+	public HeadingEditor(MissionDocument source, HeadingRule rule, EditHistory history, SceneSync sync)
 			: base(history, sync) {
 		_source = source;
+		Rule = rule;
 	}
+
+	/// <summary>How the mission's game reads a heading's value.</summary>
+	public HeadingRule Rule { get; }
 
 	/// <summary>The mission as its <c>.MSN</c>, whose conditions the views read the other records' headings under.</summary>
 	public MissionDocument Source => _source;
@@ -42,16 +46,16 @@ public sealed class HeadingEditor : RecordEditTool {
 	/// </summary>
 	/// <param name="row">The row.</param>
 	/// <param name="guid">The GUID.</param>
-	/// <param name="degrees">The heading in degrees, or null for none of its own.</param>
-	public void Request(int row, short guid, short? degrees) => Ask(() => {
+	/// <param name="value">The heading's value, as <see cref="Rule"/> reads it, or null for none of its own.</param>
+	public void Request(int row, short guid, short? value) => Ask(() => {
 		if (WhyFixed(row, guid) is { } reason) {
 			return reason;
 		}
 
-		if (OwnHeadings.Degrees(_source, row, guid) == degrees) {
+		if (OwnHeadings.Degrees(_source, row, guid) == value) {
 			return null;
 		}
 
-		return Commit(() => OwnHeadings.Set(_source, row, guid, degrees));
+		return Commit(() => OwnHeadings.Set(_source, row, guid, value));
 	});
 }

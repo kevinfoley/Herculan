@@ -52,7 +52,7 @@ public abstract class MemberMoves(MissionDocument document) {
 	/// <param name="member">The member's GUID.</param>
 	/// <param name="side">The group's side.</param>
 	/// <param name="standAt">Where the member stands.</param>
-	/// <param name="facing">The heading the member faces in degrees, 0 to 359.</param>
+	/// <param name="facing">The <see cref="Heading10.Degrees"/> value that faces as the member does, 0 to 359.</param>
 	private protected abstract short AppendGroup(int row, short member, short side, (int X, int Y, int Z) standAt, short facing);
 
 	/// <summary>Whether a row's GUID is the only member of the group that places it, in every record of that group.</summary>
@@ -141,7 +141,7 @@ public abstract class MemberMoves(MissionDocument document) {
 	/// <param name="row">The member's row.</param>
 	/// <param name="member">The member's GUID.</param>
 	/// <param name="standAt">Where the member stands.</param>
-	/// <param name="facing">The heading the member faces in degrees, 0 to 359.</param>
+	/// <param name="facing">The <see cref="Heading10.Degrees"/> value that faces as the member does, 0 to 359.</param>
 	/// <param name="group">The new group's GUID.</param>
 	public MsnEdit MoveToNew(int row, short member, (int X, int Y, int Z) standAt, short facing, out short group) {
 		if (WhyNoMoveToNew(row, member) is { } reason) {

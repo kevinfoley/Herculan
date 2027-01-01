@@ -6,8 +6,9 @@ namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// A Heading in an object's or a group's view (<see cref="OwnHeadings"/>): a choice of its own heading, typed in whole
-/// degrees, or what it faces without one, set through <see cref="HeadingEditor"/> as one undo step; then one sentence for each
-/// other condition of the mission that names another heading. A structure or ground vehicle without one faces its group's heading,
+/// degrees or chosen among the facings the game has (<see cref="HeadingRule.Choices"/>), or what it faces without one, set
+/// through <see cref="HeadingEditor"/> as one undo step; then one sentence for each other condition of the mission that names
+/// another heading. A structure or ground vehicle without one faces its group's heading,
 /// turned by its formation slot; a group faces along its route. A herc's or flyer's own heading is shown, not
 /// set.
 /// </summary>
@@ -88,7 +89,7 @@ public sealed class HeadingField {
 
 		if (open) {
 			if (ImGui.Selectable(sources[0], chosen == 0) && chosen != 0) {
-				_editor.Request(row, guid, DegreesOf(facing));
+				_editor.Request(row, guid, _editor.Rule.ValueFor(facing));
 			}
 
 			var flags = noNone != null ? ImGuiSelectableFlags.Disabled : ImGuiSelectableFlags.None;
@@ -103,9 +104,13 @@ public sealed class HeadingField {
 			ImGui.EndCombo();
 		}
 
-		if (own is { } degrees) {
+		if (own is { } value) {
 			ImGui.SameLine();
-			DrawDegrees(row, guid, degrees);
+			if (_editor.Rule.Choices.Count > 0) {
+				DrawFacings(row, guid, value);
+			} else {
+				DrawDegrees(row, guid, value);
+			}
 		}
 
 		ImGui.EndDisabled();
@@ -118,6 +123,28 @@ public sealed class HeadingField {
 		EditorText.Reason(_editor.Failure);
 		ImGui.PopID();
 	}
+
+	// The facings the game has, the one the value gives chosen. Choosing that one again leaves the value as it is.
+	private void DrawFacings(int row, short guid, short current) {
+		var rule = _editor.Rule;
+		short faces = rule.DegreesOf(current);
+		ImGui.SetNextItemWidth(ChoiceWidth(rule.Choices.Select(choice => FacingText(rule.DegreesOf(choice)))));
+		if (!EditorText.BeginCombo("##facing", FacingText(faces))) {
+			EditorText.Tooltip(rule.Limit);
+			return;
+		}
+
+		foreach (short choice in rule.Choices) {
+			short degrees = rule.DegreesOf(choice);
+			if (ImGui.Selectable(FacingText(degrees), degrees == faces) && degrees != faces) {
+				_editor.Request(row, guid, choice);
+			}
+		}
+
+		ImGui.EndCombo();
+	}
+
+	private static string FacingText(short degrees) => $"{degrees} deg";
 
 	// The degrees, typed, taken to 0 to 359 and applied when the field lets go.
 	private void DrawDegrees(int row, short guid, short current) {
@@ -143,7 +170,7 @@ public sealed class HeadingField {
 		}
 
 		foreach (var set in overrides) {
-			string faces = set.Degrees is { } degrees ? $"{degrees} deg" : "as it does with no heading of its own";
+			string faces = set.Degrees is { } value ? FacingText(_editor.Rule.DegreesOf(value)) : "as it does with no heading of its own";
 			EditorText.Wrapped($"It faces {faces} {_sentences.Occasion(PresenceSentences.RuleOf(source, set.Condition))}.");
 		}
 
@@ -151,11 +178,6 @@ public sealed class HeadingField {
 	}
 
 	// The choice's width: its longest label, its frame's padding either side and the arrow button, which is a frame high.
-	private static float ChoiceWidth(string[] sources) =>
-		sources.Max(label => ImGui.CalcTextSize(label).X) + ImGui.GetStyle().FramePadding.X * 2 + ImGui.GetFrameHeight();
-
-	/// <summary>A binary angle in whole degrees, 0 to 359, as a heading record holds them.</summary>
-	/// <param name="binaryAngle">The binary angle.</param>
-	public static short DegreesOf(int binaryAngle) =>
-		(short)(((int)Math.Round((binaryAngle & 0xFFFF) * 360.0 / 65536.0)) % 360);
+	private static float ChoiceWidth(IEnumerable<string> labels) =>
+		labels.Max(label => ImGui.CalcTextSize(label).X) + ImGui.GetStyle().FramePadding.X * 2 + ImGui.GetFrameHeight();
 }

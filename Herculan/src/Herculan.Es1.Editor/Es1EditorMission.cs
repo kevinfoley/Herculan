@@ -63,7 +63,8 @@ internal sealed class Es1EditorMission : OpenMission {
 		Placing.Blocked = () => AreaPlacing.Active;
 		AreaPlacing.Blocked = () => Placing.Active;
 		var deleter = new ObjectDeleter(source, Index, History, Sync, referrers);
-		var members = new MemberMover(new Es1MemberMoves(source), Index, History, Sync);
+		var headingRule = new Es1HeadingRule();
+		var members = new MemberMover(new Es1MemberMoves(source), Index, headingRule, History, Sync);
 		var sides = new SideChanger(source, Index, History, Sync);
 		var orders = new Es1OrderEditor(source, History, Sync);
 		var fitter = new Es1MachineFitter(source, History, Sync, offers);
@@ -74,7 +75,7 @@ internal sealed class Es1EditorMission : OpenMission {
 		Presets = new LoadoutPresetView(fitter, presets);
 		var formations = new Es1FormationEditor(source, Index, tables, History, Sync);
 		var startingConditions = new StartingConditionEditor(source, History, Sync);
-		var headings = new HeadingEditor(source, History, Sync);
+		var headings = new HeadingEditor(source, headingRule, History, Sync);
 		var actions = new Es1ActionEditor(source, History, Sync, Selection);
 		var conditions = new ConditionEditor(source, Index, Names, History, Sync, Selection);
 		var tableEditor = new RandomTableEditor(source, Index, History, Sync, Selection);

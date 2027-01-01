@@ -51,7 +51,8 @@ internal sealed class Es2EditorMission : OpenMission {
 		var referrers = new Es2ReferrerReader(source, sceneIndex);
 		Deleter = new ObjectDeleter(source, sceneIndex, History, Sync, referrers);
 		GroupDeleter = new GroupDeleter(source, sceneIndex, History, Sync, referrers);
-		Members = new MemberMover(new Es2MemberMoves(source, BaseObject.IsGroundVehicle), sceneIndex, History, Sync);
+		var headingRule = new Es2HeadingRule();
+		Members = new MemberMover(new Es2MemberMoves(source, BaseObject.IsGroundVehicle), sceneIndex, headingRule, History, Sync);
 		Fitter = new Es2MachineFitter(source, History, Sync, shellContent, cybrid);
 		Presets = new LoadoutPresetView(Fitter, presets);
 		Squad = new Es2SquadEditor(source, History, Sync, Fitter, referrers);
@@ -81,7 +82,7 @@ internal sealed class Es2EditorMission : OpenMission {
 		StartingConditions = new StartingConditionEditor(source, History, Sync);
 		RadarSettings = new RadarSettingEditor(source, History, Sync);
 		CruiseSpeeds = new CruiseSpeedEditor(source, History, Sync);
-		Headings = new HeadingEditor(source, History, Sync);
+		Headings = new HeadingEditor(source, headingRule, History, Sync);
 		Pads = new BasePadEditor(source, sceneIndex, tables.Bases, History, Sync);
 		Formations = new Es2FormationEditor(source, sceneIndex, tables, History, Sync);
 		UnusedPoints = new UnusedPointRemover(source, Rules, History, Sync);

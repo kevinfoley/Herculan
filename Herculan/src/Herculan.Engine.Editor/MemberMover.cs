@@ -12,11 +12,13 @@ namespace Herculan.Engine.Editor;
 public sealed class MemberMover : RecordEditTool {
 	private readonly MemberMoves _moves;
 	private readonly MissionIndex _index;
+	private readonly HeadingRule _headings;
 
-	public MemberMover(MemberMoves moves, MissionIndex index, EditHistory history, SceneSync sync)
+	public MemberMover(MemberMoves moves, MissionIndex index, HeadingRule headings, EditHistory history, SceneSync sync)
 			: base(history, sync) {
 		_moves = moves;
 		_index = index;
+		_headings = headings;
 	}
 
 	/// <summary>Why an object cannot move into a row-16 group, or null when it can.</summary>
@@ -45,7 +47,7 @@ public sealed class MemberMover : RecordEditTool {
 	/// <summary>Asks for an object to move into a new group of its own (<see cref="MemberMoves.MoveToNew"/>).</summary>
 	/// <param name="placed">The object.</param>
 	public void RequestNewGroup(PlacedObject placed) => Ask(() => Run(placed, (key, at) =>
-		_moves.MoveToNew(key.Row, key.Guid, at, HeadingField.DegreesOf(placed.Heading), out _)));
+		_moves.MoveToNew(key.Row, key.Guid, at, _headings.ValueFor(placed.Heading), out _)));
 
 	// Makes a move of an object, given its record and where it stands, as one undo step; answers why it could not, or null.
 	private string? Run(PlacedObject placed, Func<ObjectKey, (int X, int Y, int Z), MsnEdit> move) {
