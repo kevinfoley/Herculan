@@ -155,7 +155,7 @@ public sealed class Es1HddDamageScreen : Es1HddPage {
 	/// <c>HddDamage_WeaponNameBuffer</c> (<c>000b1634</c>) the entry points at, up to its terminating zero.
 	/// </summary>
 	/// <param name="index">The weapon's index.</param>
-	/// <returns>The name, or null for an entry no update has set or an index outside the ten.</returns>
+	/// <returns>The name, or null for an entry no update has set, one <see cref="BlankEmptyMounts"/> cleared or an index outside the ten.</returns>
 	public string? WeaponName(int index) {
 		if (index < 0 || index >= WeaponNameCount || _weaponNames[index] < 0) {
 			return null;
@@ -346,6 +346,14 @@ public sealed class Es1HddDamageScreen : Es1HddPage {
 	}
 
 	/// <summary>
+	/// <b>This engine's own:</b> whether an empty mount's name entry is cleared, which leaves its row blank. Retail keeps the
+	/// entry an earlier update set, so the row names a weapon of a machine viewed before. From
+	/// <see cref="Engine.Settings.TweakSettingDefinitions.FixEmptyHardpointNames"/>.
+	/// </summary>
+	public static bool BlankEmptyMounts =>
+		Engine.Settings.TweakSettings.Current.GetSettingValue(Engine.Settings.TweakSettingDefinitions.FixEmptyHardpointNames);
+
+	/// <summary>
 	/// Rebuilds the weapons view's names from the mounts, in retail's 8-byte slots
 	/// (docs/es1/simulation/hdd-damage-screen.md#drawing-it--hdddamagescreen_update-000424f8). Nothing bounds retail's copy,
 	/// so a long name reads joined to the next one's, which is ported. A copy past the buffer's end, which retail writes into
@@ -369,6 +377,8 @@ public sealed class Es1HddDamageScreen : Es1HddPage {
 				}
 
 				slot++;
+			} else if (RowTotal < WeaponNameCount && BlankEmptyMounts) {
+				_weaponNames[RowTotal] = -1;
 			}
 
 			RowTotal++;

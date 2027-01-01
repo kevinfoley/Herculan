@@ -18,6 +18,7 @@ namespace Herculan.Es2.Render.Cockpit;
 public sealed class HeadsDownPainter {
 	private readonly Overlay2DRenderer _overlay;
 	private readonly HddMapPainter _map;
+	private readonly HddWeaponNames _weaponNames = new();
 
 	public HeadsDownPainter(Overlay2DRenderer overlay) {
 		_overlay = overlay;
@@ -481,11 +482,11 @@ public sealed class HeadsDownPainter {
 	/// over it, placed by the <c>.PDG</c>'s hardpoint list — see <see cref="PaperDollPainter.AddHddWeaponIcons"/>.</para>
 	///
 	/// <para>The weapons category's row <c>n</c> is <c>.GL</c> slot <c>n</c> — the hardpoint whose icon
-	/// <c>.PDG</c> entry <c>n</c> places — so its rows run in slot order, stop at whichever of the
-	/// mount array and the <c>.PDG</c> hardpoint list is shorter, and leave an empty hardpoint's row
-	/// blank.</para>
+	/// <c>.PDG</c> entry <c>n</c> places — so its rows run in slot order and stop at whichever of the
+	/// mount array and the <c>.PDG</c> hardpoint list is shorter. <see cref="HddWeaponNames"/> gives their
+	/// names.</para>
 	/// </summary>
-	private static void AddHddDamageDetail(CockpitArt hud, HddLayout layout, HudSpriteSheet sprites,
+	private void AddHddDamageDetail(CockpitArt hud, HddLayout layout, HudSpriteSheet sprites,
 			StringFile? strings, HddDamageView view, CockpitHudState state,
 			Action<string, int, float, float> blit, Action<HddLayout.Rect, Vector3> fill,
 			HddLabelWriter drawLabel, FillRect fillRect) {
@@ -567,13 +568,17 @@ public sealed class HeadsDownPainter {
 			? Math.Min(hardpoints.Count, iconEntries ?? hardpoints.Count)
 			: regions?.Length ?? 0;
 
+		if (view == HddDamageView.Weapons && subject.Machine is { } armed) {
+			_weaponNames.Update(armed);
+		}
+
 		float valueWidth = sprites.Font(HddLayout.DamageRowFont)?.Measure(HddLayout.DamageValueReservation) ?? 0f;
 
 		for (int i = 0; i < HddLayout.DamageRowCount && i < rowCount; i++) {
 			string? text;
 			int? reading;
 			if (view == HddDamageView.Weapons) {
-				text = hardpoints[i]?.Name;
+				text = subject.Machine is { } machine ? _weaponNames.RowName(machine, i) : null;
 				reading = readings != null ? PaperDollDamage.WeaponRowReading(i, readings) : null;
 			} else {
 				int id = regions![i].Index;

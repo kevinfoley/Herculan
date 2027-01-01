@@ -19,11 +19,11 @@ namespace Herculan.Es2.Cockpit;
 /// on the target slot while nothing is selected or the selection is not a HERC.
 /// </param>
 /// <param name="Hardpoints">
-/// That machine's hardpoints by <c>.GL</c> slot — see <see cref="DamageHardpoint.Build"/>. Its weapons
-/// view prints row <c>n</c> from entry <c>n</c>, and every view draws entry <c>n</c>'s icon where the
-/// doll's <c>.PDG</c> hardpoint <c>n</c> places it. A null entry, an empty hardpoint, leaves its row
-/// blank rather than showing a name left by a previous update.
+/// That machine's hardpoints by <c>.GL</c> slot — see <see cref="DamageHardpoint.Build"/>. Every view draws
+/// entry <c>n</c>'s icon where the doll's <c>.PDG</c> hardpoint <c>n</c> places it; a null entry is an empty
+/// hardpoint.
 /// </param>
+/// <param name="Machine">That machine, which the weapons view's <see cref="HddWeaponNames"/> read, or null without a HERC.</param>
 /// <param name="NoData">
 /// What the screen prints in place of a doll while there is no subject — <see cref="NoSubjectGroup"/>'s
 /// <c>NO TARGET SELECTED</c> or <c>NO INFO AVAILABLE</c>. Null while there is one.
@@ -33,6 +33,7 @@ public readonly record struct HddDamageSubject(
 	string Caption,
 	MfdStatusSubject Subject,
 	IReadOnlyList<DamageHardpoint?> Hardpoints,
+	MechObject? Machine,
 	string? NoData) {
 
 	/// <summary>Selector entries: the player, three squad slots, the target.</summary>
@@ -59,7 +60,7 @@ public readonly record struct HddDamageSubject(
 
 	/// <summary>The player, before anything is known about the mission.</summary>
 	public static HddDamageSubject Default { get; } = new(
-		PlayerSlot, string.Empty, MfdStatusSubject.None, Array.Empty<DamageHardpoint?>(), null);
+		PlayerSlot, string.Empty, MfdStatusSubject.None, Array.Empty<DamageHardpoint?>(), null, null);
 
 	/// <summary>
 	/// The selector one step on — <c>HddDisplay_NextSubject</c> (<c>0044b988</c>) for +1,
@@ -105,6 +106,7 @@ public readonly record struct HddDamageSubject(
 		return new HddDamageSubject(slot, caption,
 			MfdStatusSubject.For(machine, player, strings),
 			machine is MechObject mech ? DamageHardpoint.Build(mech.Weapons) : Array.Empty<DamageHardpoint?>(),
+			machine as MechObject,
 			machine != null ? null : strings?.Text(NoSubjectGroup, selected == null ? 0 : 1));
 	}
 

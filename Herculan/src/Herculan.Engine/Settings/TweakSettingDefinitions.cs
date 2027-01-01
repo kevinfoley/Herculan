@@ -130,6 +130,13 @@ public static class TweakSettingDefinitions {
 	public static readonly TweakSettingDefinition<bool> RoundShieldBalance = new("tweak.show_even_shield_balance", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
 
 	/// <summary>
+	/// The Heads-Down Display's weapon damage view leaves an empty hardpoint's row blank. Retail can name a weapon of a HERC
+	/// viewed earlier there. Each game reads it where it builds that view's names.
+	/// <para>Defaults on, an exception to the retail-by-default rule, the user's choice.</para>
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> FixEmptyHardpointNames = new("tweak.fix_empty_hardpoint_names", TweakCategory.Cosmetic, defaultValue: true, recommendedValue: true);
+
+	/// <summary>
 	/// Time frames to the game's steps, for a monitor with a variable refresh rate (<see cref="Platform.FramePacer"/>). This
 	/// engine's invention. Each game says when its steps are due through <see cref="Platform.EngineWindow.NextStep"/>.
 	/// </summary>
@@ -171,7 +178,7 @@ public static class TweakSettingDefinitions {
 
 	/// <summary>Every core tweak setting, listed before a game's own in the Tweaks menu.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
-		ShowCorrectStats, RoundShieldBalance, VariableRefreshPacing, SmootherTurretMovement, FasterKeyboardAiming, MouseOutsideView,
+		ShowCorrectStats, RoundShieldBalance, FixEmptyHardpointNames, VariableRefreshPacing, SmootherTurretMovement, FasterKeyboardAiming, MouseOutsideView,
 		PowerKeysKeepWeapon,
 	};
 }

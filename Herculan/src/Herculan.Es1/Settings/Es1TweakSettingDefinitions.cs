@@ -413,6 +413,7 @@ public static class Es1TweakSettingDefinitions {
 	/// The tweaks Metaltech: Earthsiege's Tweaks menu offers on the expansion, those its code reads: of the core's,
 	/// <see cref="TweakSettingDefinitions.ShowCorrectStats"/> (<see cref="Shell.Es1WeaponStats.RangeText"/>),
 	/// <see cref="TweakSettingDefinitions.RoundShieldBalance"/> (<see cref="EnergyShields.Es1ShieldDisplay.UpdateReadouts"/>),
+	/// <see cref="TweakSettingDefinitions.FixEmptyHardpointNames"/> (<see cref="Hdd.Es1HddDamageScreen.BlankEmptyMounts"/>),
 	/// <see cref="TweakSettingDefinitions.SmootherTurretMovement"/> (<see cref="Sim.Es1Turret.Rounding"/>),
 	/// <see cref="TweakSettingDefinitions.FasterKeyboardAiming"/> (<see cref="Input.Es1KeyboardAxes.Build"/>),
 	/// <see cref="TweakSettingDefinitions.MouseOutsideView"/> (<see cref="View.Es1MouseOrbit"/>),
@@ -421,7 +422,7 @@ public static class Es1TweakSettingDefinitions {
 	/// (docs/herculan/planning.md#how-the-two-games-share-code).
 	/// </summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> Offered = new[] {
-		TweakSettingDefinitions.ShowCorrectStats, TweakSettingDefinitions.RoundShieldBalance, TweakSettingDefinitions.SmootherTurretMovement,
+		TweakSettingDefinitions.ShowCorrectStats, TweakSettingDefinitions.RoundShieldBalance, TweakSettingDefinitions.FixEmptyHardpointNames, TweakSettingDefinitions.SmootherTurretMovement,
 		TweakSettingDefinitions.FasterKeyboardAiming, TweakSettingDefinitions.MouseOutsideView, TweakSettingDefinitions.PowerKeysKeepWeapon,
 		TweakSettingDefinitions.VariableRefreshPacing, PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, WorldRateSkyline, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
 		FixHitShakeGlitches, FixRhinoTopMount, FixDamageMarkParts, RefreshWeaponArt, FixExpansionMountCondition, OriginalCampaignEnding, ShowRecoveredTechnology, FixDebriefings, FixCutOffText, FixScrambleLights, FixArmingText, FixShieldsDownLine, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixFlyerTargets, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,

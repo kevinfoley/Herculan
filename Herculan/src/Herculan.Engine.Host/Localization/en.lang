@@ -21,6 +21,8 @@ tweak.critical_damage_message.display_name     "Damage Level Critical" message
 tweak.critical_damage_message.description      Play "Damage Level Critical" when the player takes critical damage. Does not work in retail due to a typo in the code.
 tweak.show_squadmate_number.display_name       Show squadmate number
 tweak.show_squadmate_number.description        On the Heads Down Display, shows each squadmate's number (corresponding to the number key used to select them) using a label that is unused and hidden in retail
+tweak.fix_empty_hardpoint_names.display_name  Fix empty hardpoints on F8
+tweak.fix_empty_hardpoint_names.description   The HDD F8 damage readout screen lists only the weapons a HERC actually carries. In the original game, an empty mount can instead show a weapon from a previously viewed HERC.
 tweak.hdd_weapon_icons_on_top.display_name   HDD weapon icons on top
 tweak.hdd_weapon_icons_on_top.description    On the Heads Down Display's damage screen, draw the weapon icons over the HERC diagram on the structural and internal views, and color only the icons blue. In retail, parts of the diagram are drawn over the icons, and the diagram's lines under an icon turn blue with it.
 tweak.every_squadmate_reply.display_name       Varied squadmate replies
