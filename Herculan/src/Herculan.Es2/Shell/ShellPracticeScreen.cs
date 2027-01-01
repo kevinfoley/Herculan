@@ -1,4 +1,5 @@
 using Herculan.Engine.Content;
+using Herculan.Engine.Menus;
 using Herculan.Es2.Content;
 
 namespace Herculan.Es2.Shell;
@@ -104,6 +105,18 @@ public sealed class ShellPracticeScreen {
 		(HercTypeOption, HercTypeCount, 0x6e),
 	};
 
+	/// <summary>
+	/// Mission Difficulty, Damage and Ammo, for HERCULAN's own windows that play a mission with them: kept in this screen's
+	/// options and named in its text. Time of Day is left out, as those play a mission at its own.
+	/// </summary>
+	/// <param name="text">The shell's text.</param>
+	public static IReadOnlyList<MissionSetting> MissionSettings(ShellText text) =>
+		[.. new[] { ShellPracticeButton.Difficulty, ShellPracticeButton.Damage, ShellPracticeButton.Ammo }.Select(button => {
+			var (option, modulus, firstText) = Parameters[(int)button];
+			return new MissionSetting(text.Text(FirstParameterText + (int)button) ?? "", option,
+				[.. Enumerable.Range(firstText, modulus).Select(entry => text.Text(entry) ?? "")]);
+		})];
+
 	/// <summary><c>prefs.cfg</c> option 39, the Mission Difficulty a training load writes into the header.</summary>
 	public const int DifficultyOption = 0x27;
 
@@ -112,9 +125,6 @@ public sealed class ShellPracticeScreen {
 
 	/// <summary>The <c>estext.bin</c> entry naming level 0, <c>ROOKIE</c>; each level's name is this plus the level.</summary>
 	public const int DifficultyText = 0x35;
-
-	/// <summary>The <c>estext.bin</c> entry of Mission Difficulty's label, <c>0xfd</c>, which the screen draws a colon beside.</summary>
-	public const int DifficultyLabelText = FirstParameterText + (int)ShellPracticeButton.Difficulty;
 
 	/// <summary><c>prefs.cfg</c> option 40, the chassis the player takes on a practice row from 4 down.</summary>
 	public const int HercTypeOption = 0x28;

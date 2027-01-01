@@ -4,6 +4,7 @@ using HercWorks.Core.Data.File;
 using HercWorks.Core.Data.File.Dat.Shell;
 using HercWorks.Core.Io.Transform.Common;
 using HercWorks.Core.Io.Transform.Shell;
+using Herculan.Engine.Content;
 using Herculan.Es1.Shell.Hangar;
 using Herculan.Es1.View;
 
@@ -540,6 +541,26 @@ public static class Es1MenuBuild {
 
 		lines.Add(null);
 		return [.. lines];
+	}
+
+	/// <summary>The names of a MISSION PARAMS parameter's values, the lines its list shows, value 0 first.</summary>
+	/// <param name="text">The <c>eng\watext.bin</c> text table, or null.</param>
+	/// <param name="step">The parameter, 0 AMMO to 4 TIME OF DAY.</param>
+	public static IReadOnlyList<string> ParameterValues(string[]? text, int step) =>
+		[.. LinesFromList(text, WaTextLists[(short)(FirstParamsList + step)]).OfType<string>()];
+
+	/// <summary>
+	/// The text of a menu's button, the line of its text table at the button's record, as <see cref="BuildFromDlg"/> gives a
+	/// button with no name of its own; empty when the menu lacks it.
+	/// </summary>
+	/// <param name="content">The shell's content.</param>
+	/// <param name="number">The menu's number.</param>
+	/// <param name="id">The button's id.</param>
+	public static string ButtonText(GameContent content, short number, short id) {
+		string[] table = content.Read(Es1ShellLanguage.TextFolder(content.Language), $"MENU{number}.BIN") is { } bin ? new BinStringFileTransformer().Parse(bin)?.Values ?? [] : [];
+		var controls = content.Read("dlg", $"MENU{number}.DLG") is { } dlg ? new Es1MenuDialogTransformer().Parse(dlg)?.Controls : null;
+		int index = controls == null ? -1 : Array.FindIndex(controls, control => control.Id == id);
+		return index >= 0 && index < table.Length ? table[index] : "";
 	}
 
 	/// <summary>The war map's area, whose hotspot <see cref="MapAreaNoOp"/> handles.</summary>

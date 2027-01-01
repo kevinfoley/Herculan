@@ -4,6 +4,7 @@ using Herculan.Engine.Content;
 using Herculan.Engine.Input;
 using Herculan.Engine.Platform;
 using Herculan.Es1.Flic;
+using Herculan.Es1.Host;
 using Herculan.Es1.Input;
 using Herculan.Es1.Install;
 using Herculan.Es1.Shell.Menus;
@@ -123,6 +124,7 @@ public static class Es1ShellHost {
 		private readonly Es1LipSyncPlayer _lipSync;
 		private readonly IAudioBackend _audio;
 		private Es1ShellData? _data;
+		private IFrontEndMenus? _menus;
 		private Es1ScreenPresenter? _presenter;
 
 		// A fatal assert was raised: the window closes at the next update, and no shutdown runs.
@@ -185,6 +187,7 @@ public static class Es1ShellHost {
 
 		public int Run(string imguiFontPath, string imguiItalicFontPath, IFrontEndMenus menus, string? screenshotPath,
 				HostWindow? shared) {
+			_menus = menus;
 			using (var owned = shared == null ? new HostWindow() : null) {
 				var host = shared ?? owned!;
 				string dataDirectory = CaseInsensitivePath.Combine(_installRoot, Es1MissionFiles.DataFolder);
@@ -360,6 +363,9 @@ public static class Es1ShellHost {
 			// through (Es1ShellScreens.GetFullScreen).
 			data.Load(_content, _devices.Preferences!, _installRoot, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 			_screens.GetFullScreen();
+			if (_menus is Es1ShellMenus bar) {
+				bar.MissionSettings = new Es1CustomMissionSettings(_installRoot, _content, data, _devices.Preferences!, _screens);
+			}
 
 			// 13. maybe_SncList_Init, the talking heads' player; ShellMap_LoadResources, the war map's clock, bitmaps and font;
 			// ShellMouse_AddCallbacks, the mouse's three callbacks into the active window.

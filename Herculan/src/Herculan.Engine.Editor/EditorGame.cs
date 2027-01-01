@@ -169,8 +169,8 @@ public abstract class EditorGame : IDisposable {
 	public virtual void DrawOwnSettings() {
 	}
 
-	/// <summary>Draws the choice of difficulty Play plays at, inside the open Play menu.</summary>
-	public abstract void DrawDifficulty();
+	/// <summary>Draws the game's own settings that Play plays with (<see cref="PlaySettings"/>), inside the open Play menu.</summary>
+	public abstract void DrawPlaySettings();
 
 	/// <summary>
 	/// The command-line flags the game program takes to play a mission's saved files in the world the editor shows them in, whatever

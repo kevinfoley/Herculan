@@ -12,6 +12,9 @@ public readonly record struct Es1MissionParams(short Ammo, short Damage, short D
 	/// <summary>The first of the five options in <c>data\prefs.cfg</c>, AMMO's; the other four follow it.</summary>
 	public const int FirstOption = 12;
 
+	/// <summary>The options of AMMO, 0 LIMITED and 1 UNLIMITED; DAMAGE, 0 VULNERABLE and 1 INVULNERABLE; and DIFFICULTY, 0 TRAINING to 3 BRUTAL.</summary>
+	public const int AmmoOption = FirstOption, DamageOption = FirstOption + 1, DifficultyOption = FirstOption + 2;
+
 	/// <summary>How many option bytes <c>Prefs_Load</c> (<c>ES1GO 000081ca</c>) reads.</summary>
 	public const int OptionCount = 17;
 

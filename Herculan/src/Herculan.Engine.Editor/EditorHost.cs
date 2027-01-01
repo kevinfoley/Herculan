@@ -944,7 +944,7 @@ public sealed class EditorHost {
 			_settingsPanel.Open();
 		}
 
-		// Play, with the difficulty it plays at under it.
+		// Play, with the settings it plays with under it.
 		if (ImGui.BeginMenu("Play")) {
 			string? whyNoPlay = WhyNoPlay;
 			if (ImGui.MenuItem("Play Mission", null, false, whyNoPlay == null)) {
@@ -955,7 +955,7 @@ public sealed class EditorHost {
 				ImGui.SetTooltip(whyNoPlay);
 			}
 
-			_game.DrawDifficulty();
+			_game.DrawPlaySettings();
 			ImGui.EndMenu();
 		}
 

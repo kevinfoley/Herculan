@@ -107,4 +107,4 @@ Use File > "Export Mission Bundle..." to export the mission as one `.hcm` (**H**
 
 ### Importing and playing custom missions
 
-After downloading a custom mission, you can import it using HERCULAN Engine's Custom Missions window, which can be accessed in the shell through the HERCULAN menu bar.
+After downloading a custom mission, you can import it using HERCULAN Engine's Custom Missions window, which can be accessed in the shell through the HERCULAN menu bar. The difficulty, damage and ammo it shows above the missions are the game's own settings, the same ones the Mission Editor's Play menu shows.

@@ -32,6 +32,7 @@ internal sealed class Es1EditorGame : EditorGame {
 	private readonly Es1EditorContent _content;
 	private readonly Es1EditorSettings _settings = Es1EditorSettings.Load();
 	private readonly EditorToolbox _toolbox;
+	private readonly Es1PlaySettings _playSettings;
 
 	private Es1EditorMission? _mission;
 	private GL? _gl;
@@ -52,6 +53,7 @@ internal sealed class Es1EditorGame : EditorGame {
 			new Es1UnitCatalog(simulator, builder, _settings), new Es1WeaponOffers(shell, builder, _settings),
 			LoadoutPresets.Load("es1-loadout-presets.json"), new Es1ZoneCatalog(shell, simulator, _settings), _settings);
 		_toolbox = new EditorToolbox(ToolboxTabs(_content.Catalog));
+		_playSettings = new Es1PlaySettings(installRoot, build);
 		Saving = new Es1MissionSaving(installRoot, shell, build.IsExpansion);
 		NewMission = new Es1NewMissionDialog(Saving, _content.Zones, () => _content.TheatersOffered);
 		PadPointer = JoystickMapFile.LoadForPlayer(CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder)).Mouse;
@@ -265,9 +267,8 @@ internal sealed class Es1EditorGame : EditorGame {
 	/// <inheritdoc/>
 	public override IReadOnlyList<FloatingWindow> Windows => _mission is { } mission ? [mission.Settings, mission.Text] : [];
 
-	/// <summary>Draws nothing: Play takes the difficulty the game's own MISSION PARAMS menu last set (docs/es1/shell/single-mission.md).</summary>
-	public override void DrawDifficulty() {
-	}
+	/// <inheritdoc/>
+	public override void DrawPlaySettings() => _playSettings.DrawItems();
 
 	/// <summary>
 	/// The theater, time of day and visibility of the mission's saved files; none when they do not read, which the game then says.

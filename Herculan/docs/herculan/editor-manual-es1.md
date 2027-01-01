@@ -16,6 +16,8 @@ File > "New mission..." asks for a name, a zone, a theater, a time of day and a 
 
 File > "Save" writes the mission into the install's `MSN` folder. Play > "Play Mission" starts it in HERCULAN.
 
+The Play menu's "Mission Difficulty", "Damage" and "Ammo" are the settings of the same names in the game's MISSION PARAMS menu: a change in either place changes both.
+
 ## Groups
 
 Every unit in a mission belongs to a group. A group holds one kind of unit: HERCs, flyers or structures. It has at most eight members, or four for flyers.

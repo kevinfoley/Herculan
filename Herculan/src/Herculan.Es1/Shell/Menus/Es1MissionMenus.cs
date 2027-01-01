@@ -1,3 +1,5 @@
+using Herculan.Engine.Content;
+
 namespace Herculan.Es1.Shell.Menus;
 
 /// <summary>
@@ -129,6 +131,22 @@ public sealed class Es1MissionOptionsAlert : Es1Menu {
 				break;
 		}
 	}
+
+	/// <summary>
+	/// Shows a value the Custom Missions window set while this menu is open, which CANCEL then keeps. <b>This engine's own</b>
+	/// (<see cref="Es1CustomMissionSettings"/>).
+	/// </summary>
+	/// <param name="step">The parameter, 0 AMMO to 4 TIME OF DAY.</param>
+	/// <param name="value">Its new value.</param>
+	public void ShowChosen(int step, short value) {
+		OpenedParams[step] = value;
+		FindList((short)(FirstList + step))?.SelectLine(value);
+	}
+
+	/// <summary>A parameter's name in the shell's language, its button's text (<see cref="Es1MenuBuild.ButtonText"/>).</summary>
+	/// <param name="content">The shell's content.</param>
+	/// <param name="step">The parameter, 0 AMMO to 4 TIME OF DAY.</param>
+	public static string ParameterName(GameContent content, int step) => Es1MenuBuild.ButtonText(content, Screen, (short)(FirstButton + step));
 
 	/// <summary>Slot <c>+4</c>, <c>MissionOptionsAlert_Dtor</c> (<c>0004021b</c>): its vtable, then <c>Menu</c>'s, stored and the menu freed.</summary>
 	public override void Dtor() {

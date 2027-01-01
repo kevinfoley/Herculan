@@ -28,7 +28,7 @@ internal sealed class Es2EditorGame : EditorGame {
 	private readonly Es2MissionSaving _saving;
 	private readonly EditorToolbox _toolbox;
 	private readonly ToolTab _sculptTab;
-	private readonly PlayDifficulty _playDifficulty;
+	private readonly Es2PlaySettings _playSettings;
 
 	// A mission opened from the archives is generated as the shell would generate it, into this scratch directory
 	// rather than the install's DATA\, so opening one leaves the install's own handoff alone, and is held as its .MSN,
@@ -68,7 +68,7 @@ internal sealed class Es2EditorGame : EditorGame {
 		var archived = new ArchivedMissions(launch.ShellContent);
 		_cybridWeapons = new CybridWeapons(launch.SimulatorContent, archived, _settings);
 		_zones = new Es2ZoneCatalog(launch.SimulatorContent, archived);
-		_playDifficulty = new PlayDifficulty(_installData, launch.ShellContent);
+		_playSettings = new Es2PlaySettings(_installData, launch.ShellContent);
 		_saving = new Es2MissionSaving(launch.InstallRoot, launch.ShellContent, _missionCache);
 		_pictures = new TerrainPictures((heights, side) => _heightmaps?.Picture(heights, side), heights => _heightmaps?.Forget(heights));
 		NewMission = new Es2NewMissionDialog(_saving, () => _zones.Zones, () => TheaterNames.Labels(launch.SimulatorContent),
@@ -377,7 +377,7 @@ internal sealed class Es2EditorGame : EditorGame {
 	public override IReadOnlyList<FloatingWindow> Windows => _mission is { } mission ? [mission.Settings, mission.TerrainWindow] : [];
 
 	/// <inheritdoc/>
-	public override void DrawDifficulty() => _playDifficulty.DrawItems();
+	public override void DrawPlaySettings() => _playSettings.DrawItems();
 
 	/// <summary>The mission's own theater and time of day, as the editor shows it.</summary>
 	/// <param name="mission"><inheritdoc cref="EditorGame.PlayFlagsFor" path="/param[@name='mission']/node()"/></param>

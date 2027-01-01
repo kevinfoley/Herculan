@@ -127,6 +127,20 @@ public sealed class Es1Preferences {
 		return new Es1Preferences(options, path, sound);
 	}
 
+	/// <summary>
+	/// The options in an install's <c>data\prefs.cfg</c>, for a window of this engine's own that sets one of them with
+	/// <see cref="SaveSelectedOptions"/>. They are as many as the simulator keeps, the most either program does, so that the
+	/// save drops none of the others. An install without the file gets <see cref="FirstRunOptions"/>, as it would from starting
+	/// the game. No handler runs.
+	/// </summary>
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="build">The build the install runs.</param>
+	/// <returns>The options; a file that is there but does not open throws.</returns>
+	public static Es1Preferences OfInstall(string installRoot, Es1Build build) {
+		string path = CaseInsensitivePath.Combine(installRoot, "data", "prefs.cfg");
+		return FromFile(File.Exists(path) ? File.ReadAllBytes(path) : FirstRunOptions(), path, count: build.SimulatorOptionCount);
+	}
+
 	/// <summary>How many options this program keeps: 17, or the expansion's 18 in its shell and 22 in its simulator (<see cref="Es1Build"/>).</summary>
 	public int Count => _options.Length;
 
@@ -554,6 +568,13 @@ public sealed class Es1Preferences {
 			}
 		}
 	}
+
+	/// <summary>
+	/// One option's part of <see cref="ShellCommitAll"/>, which leaves the others as an open menu has them. <b>This engine's
+	/// own</b>, for its windows over the shell.
+	/// </summary>
+	/// <param name="index">The option's index.</param>
+	public void ShellCommitOption(int index) => _loaded[index] = _options[index];
 
 	/// <summary>
 	/// The shell's <c>Prefs_RevertAll</c> (<c>ES1GO 00008316</c>, docs/es1/shell/single-mission.md#the-options): each

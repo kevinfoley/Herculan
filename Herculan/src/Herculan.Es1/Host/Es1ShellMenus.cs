@@ -38,6 +38,9 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 	private readonly Es1SettingsWindow _settings;
 	private readonly LocalizationTable _localization;
 
+	/// <summary>The settings the Custom Missions window shows above its list, which the shell's turn gives once its data is loaded; none before.</summary>
+	public Es1CustomMissionSettings? MissionSettings { get; set; }
+
 	/// <summary>
 	/// The Tweaks window edits <see cref="TweakSettings.Current"/>, which the host has loaded with ES1's catalog; the
 	/// Settings window shows the install root, the install the turn runs on.
@@ -73,13 +76,14 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 		_controller.Saved += file => ControllerSaved?.Invoke(file);
 		var customMissions = playMission == null ? null : new CustomMissionsWindow(localization,
 			new Es1CustomMissions(installRoot, Es1GameModule.RunningBuild ?? Es1Build.Of(installRoot)), mission => {
+				MissionSettings?.Save();
 				string? failure = playMission(mission);
 				if (failure == null) {
 					CloseRequested?.Invoke();
 				}
 
 				return failure;
-			});
+			}, () => MissionSettings?.Draw());
 		_menuBar = new HostMenuBar(localization, keys: Es1KeyList.All, tweaks: _tweaks, settings: _settings, controller: _controller,
 			openEditor: openEditor == null ? null : () => {
 				openEditor();
