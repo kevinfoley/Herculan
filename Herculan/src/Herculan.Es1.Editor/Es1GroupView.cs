@@ -8,13 +8,15 @@ namespace Herculan.Es1.Editor;
 /// <summary><see cref="GroupView"/> for ES1, whose group has one order, route and target (<see cref="Es1OrdersView"/>).</summary>
 internal sealed class Es1GroupView(MissionIndex index, SceneRules rules, PanelLinks links, PointMover mover, TeamField team,
 		PresentWhenView presentWhen, PresenceEditor presence, ActionEditor actions, PointSharers sharers, HeadingField heading,
-		FormationField formation, GroupSlotsView slots, GroupDeleter deleter, Es1OrdersView orders, Es1VariableWriteView writes)
+		FormationField formation, GroupSlotsView slots, GroupDeleter deleter, Es1OrdersView orders, Es1VariableWriteView writes,
+		SquadMachinesView squad)
 		: GroupView(index, rules, links, mover, team, presentWhen, presence, actions, sharers, heading, formation, slots, deleter) {
 	private readonly MissionIndex _index = index;
 	private readonly SceneRules _rules = rules;
+	private readonly PanelLinks _links = links;
 
 	/// <inheritdoc/>
-	protected override void DrawSquad() => EditorText.Note(Es1ObjectView.SquadNote);
+	protected override void DrawSquad() => squad.DrawSquad(_links);
 
 	/// <inheritdoc/>
 	protected override string ArrivalNote(PlannedGroup group) =>

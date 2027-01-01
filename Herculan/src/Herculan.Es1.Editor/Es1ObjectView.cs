@@ -6,19 +6,16 @@ using ImGuiNET;
 namespace Herculan.Es1.Editor;
 
 /// <summary>
-/// <see cref="ObjectView"/> for ES1: its group's order, its type and loadout, and a HERC's radar and cruise speed. A machine of the player's squad comes from the
-/// save the shell writes, so its view says that instead.
+/// <see cref="ObjectView"/> for ES1: its group's order, its type and loadout, and a HERC's radar and cruise speed. A HERC of the player's
+/// squad has the choices of <see cref="Es1SquadMachinesView"/> instead.
 /// </summary>
 internal sealed class Es1ObjectView(Es1MissionIndex index, SceneRules rules, PanelLinks links, PointMover mover, TeamField team,
 		ObjectDeleter deleter, MemberMover members, PresentWhenView presentWhen, PresenceEditor presence, RandomTableView tables,
 		ActionEditor actions, StartingConditionField condition, HeadingField heading, RosterTypeEditor types, LoadoutView loadout,
-		RadarSettingField radar, CruiseSpeedField cruise, Es1OrdersView orders, Es1VariableWriteView writes)
+		RadarSettingField radar, CruiseSpeedField cruise, Es1OrdersView orders, Es1VariableWriteView writes, SquadMachinesView squad)
 		: ObjectView(index, rules, links, mover, team, deleter, members, presentWhen, presence, tables, actions, condition, heading) {
 	private readonly SceneRules _rules = rules;
 	private readonly PanelLinks _links = links;
-
-	/// <summary>What a view of the squad says of its machines.</summary>
-	public const string SquadNote = "The player's squad is set up in the game, not in the mission.";
 
 	/// <inheritdoc/>
 	protected override string Title(PlannedObject planned) => _links.Names.TypeName(planned.Key);
@@ -46,7 +43,13 @@ internal sealed class Es1ObjectView(Es1MissionIndex index, SceneRules rules, Pan
 	}
 
 	/// <inheritdoc/>
-	protected override void DrawSquadMachine(PlannedObject planned) => EditorText.Note(SquadNote);
+	protected override void DrawSquadMachine(PlannedObject planned) {
+		if (planned.MemberIndex == 0) {
+			squad.DrawPlayer();
+		} else {
+			squad.DrawSquadmateObject(planned.Key.Guid, _links);
+		}
+	}
 
 	/// <inheritdoc/>
 	protected override string ArrivalNote(PlannedGroup group) =>

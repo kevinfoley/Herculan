@@ -54,7 +54,7 @@ internal sealed class Es2EditorMission : OpenMission {
 		Members = new MemberMover(new Es2MemberMoves(source, BaseObject.IsGroundVehicle), sceneIndex, History, Sync);
 		Fitter = new Es2MachineFitter(source, History, Sync, shellContent, cybrid);
 		Presets = new LoadoutPresetView(Fitter, presets);
-		Squad = new SquadEditor(source, History, Sync, Fitter, referrers);
+		Squad = new Es2SquadEditor(source, History, Sync, Fitter, referrers);
 		Theater = new TheaterChanger(source, scene, sceneIndex, History, Sync);
 		Terrain = new TerrainChanger(content, source, scene, sceneIndex, History, Leveller, Sync, Overlay, materials, detailLevel, zones.FreeZone);
 		Routes = new RouteEditor(source, sceneIndex, History, Sync, Selection, referrers);
@@ -111,7 +111,7 @@ internal sealed class Es2EditorMission : OpenMission {
 			new TerrainView(Terrain, new TerrainImageForm("Replace terrain from", pictures), pictures, () => Name));
 		var catalog = new Es2UnitCatalog(content);
 		Properties = new PropertiesPanel(Selection, Es2SelectionViews.Build(sceneIndex, Rules, Selection, source, Mover, Sides, Deleter, Members,
-			new SquadMachinesView(Fitter, Squad, squad, Presets, Hardpoints),
+			new Es2SquadMachinesView(Fitter, Squad, squad, Presets, Hardpoints),
 			new Es2RosterFitView(Fitter, Types, TableEditor, catalog, Presets, Hardpoints, Es2CampaignVariableLabels.Sentences),
 			Routes, Placing, Areas, AreaPlacing, Orders, Objectives, Actions, Timers, Conditions, Presence, TableEditor,
 			StartingConditions, RadarSettings, CruiseSpeeds, Headings, randomTables, new TriggerMessages(content), Names, catalog, tables.Bases, Types, Fitter, Placer, Hercs, Flyers,

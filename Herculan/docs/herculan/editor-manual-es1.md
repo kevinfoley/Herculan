@@ -28,7 +28,15 @@ A HERC or flyer group has one "Order", one "Route" and one "Target", and keeps t
 
 ### The squad's HERCs
 
-The player's squad is set up in the game, not in the mission, so the editor cannot change which HERCs it holds or what they carry. The squad's group still has an order, a route, a target and a formation. Its target decides [how most mission types are won](#winning-the-mission).
+Select the player's squad, or one of its HERCs, to choose the HERCs it pilots. "Add a squadmate" gives the player up to three squadmates.
+
+- **The player's HERC** has a chassis but no weapons of its own. It carries the chassis's standard weapons, or the ones last chosen for that chassis under "ARMING" before a single mission.
+- **A squadmate's HERC** has a chassis and weapons, both set here.
+- **The Expansion Pack's HERC** can be the player's only in a mission whose name starts with S2_ or B1_.
+
+These HERCs are used when the mission is played from the editor, from "Custom Missions" or as a single mission. The game's own single missions also let the player change HERC and weapons under "ARMING" before the mission starts; custom missions do not. A career uses its own squad instead.
+
+The squad's group also has an order, a route, a target and a formation. Its target decides [how most mission types are won](#winning-the-mission).
 
 [Where members stand](editor-manual-shared.md#where-members-stand)
 

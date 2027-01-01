@@ -68,6 +68,7 @@ internal sealed class Es1EditorMission : OpenMission {
 		var orders = new Es1OrderEditor(source, History, Sync);
 		var fitter = new Es1MachineFitter(source, History, Sync, offers);
 		var rosterTypes = new RosterTypeEditor(source, History, Sync);
+		var squad = new Es1SquadEditor(source, History, Sync, fitter, referrers);
 		var radars = new RadarSettingEditor(source, History, Sync);
 		var speeds = new CruiseSpeedEditor(source, History, Sync);
 		Presets = new LoadoutPresetView(fitter, presets);
@@ -101,14 +102,15 @@ internal sealed class Es1EditorMission : OpenMission {
 		var writes = new Es1VariableWriteView(source, writeEditor, labels);
 		var trigger = new Es1TriggerView(Index, actions, Selection, links,
 			new Es1TriggerThenList(Index, actions, links, writes, tables.PicksArrival, () => content.OffersExpansion));
+		var squadMachines = new Es1SquadMachinesView(() => Name, content, fitter, squad, Presets, Hardpoints);
 		var placed = new Es1ObjectView(Index, Rules, links, Mover, team, deleter, members, presentWhen, presence, tableView, actions,
 			new Es1StartingConditionField(startingConditions, sentences), heading, rosterTypes,
 			new LoadoutView(tableEditor, randomTables, links,
 				new Es1RosterFitView(fitter, rosterTypes, tableEditor, catalog, Presets, Hardpoints, sentences), tableView),
-			new Es1RadarSettingField(radars, sentences), new Es1CruiseSpeedField(speeds, sentences), ordersView, writes);
+			new Es1RadarSettingField(radars, sentences), new Es1CruiseSpeedField(speeds, sentences), ordersView, writes, squadMachines);
 		var group = new Es1GroupView(Index, Rules, links, Mover, team, presentWhen, presence, actions, sharers, heading,
 			new FormationField(formations), new Es1GroupSlotsView(source, Index, links, deleter, catalog, rosterTypes, fitter, Placers), groupDeleter,
-			ordersView, writes);
+			ordersView, writes, squadMachines);
 		var route = new Es1RouteView(Index, Rules, Selection, Mover, routes, Placing, orders, links, sharers, tableView.DrawRouteTable);
 		var area = new TriggerAreaView(Index, Rules, Mover, areas, AreaPlacing, actions, trigger.DrawSummary, links, sharers);
 		var condition = new ConditionView(conditions, links, tableView, labels);
@@ -146,7 +148,7 @@ internal sealed class Es1EditorMission : OpenMission {
 			new ConditionSection(Index, Selection, conditions),
 		]);
 		Tools = [
-			About, Mover, sides, deleter, groupDeleter, members, orders, fitter, rosterTypes, radars, speeds, formations, startingConditions, headings,
+			About, Mover, sides, deleter, groupDeleter, members, orders, fitter, squad, rosterTypes, radars, speeds, formations, startingConditions, headings,
 			actions, writeEditor, texts, settings, conditions, tableEditor, presence, .. Placers.Values, routes, areas, Placing, AreaPlacing,
 			UnusedPoints, ZoneShapes,
 		];

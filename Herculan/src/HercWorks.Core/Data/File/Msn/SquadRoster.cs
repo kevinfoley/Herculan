@@ -1,20 +1,21 @@
 namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
-/// The player's squad in a <see cref="Es2MissionDocument"/>'s layout, and its squadmates added and removed as record edits. The
+/// The player's squad in a <see cref="MissionDocument"/>'s layout, and its squadmates added and removed as record edits. The
 /// squad is group 0, the first row-16 entry of the layout (<see cref="MissionLayout.Squad"/>): its first member is the
 /// player's HERC, and the members set in an unbroken run from its second slot are the squadmates, one squad position each,
 /// in slot order, which is how the shell's squad build reads them (<c>Squad_SetPositionsInPlay</c> (<c>004102ff</c>),
-/// docs/retail/shell/main-menu.md#starting-a-practice-mission). So an add names the new record in the slot just past the
-/// run, and a remove moves every later squadmate up a slot, keeping the run unbroken. A member slot naming a GUID no row-12
-/// record carries counts as unset, as the load resolves it to none.
+/// docs/retail/shell/main-menu.md#starting-a-practice-mission), and ES1's (docs/es1/formats/msn-mission-file.md#the-squad).
+/// So an add names the new record in the slot just past the run, and a remove moves every later squadmate up a slot, keeping the run
+/// unbroken. A member slot naming a GUID no row-12 record carries counts as unset, as the load resolves it to none.
 ///
-/// <para>DBSIM builds the squad's machines from <c>player.mec</c>, not from their records, so the editor gives the squad no
-/// triggers, no Present when and no choice of random table. None of the 138 retail squad records sets one either.</para>
+/// <para>Each game's DBSIM builds the squad's machines from <c>player.mec</c>, not from their records, so the editor gives the squad no
+/// triggers, no Present when and no choice of random table. None of ES2's 138 retail squad records sets one either.</para>
 ///
 /// <para>The squad holds at most <see cref="MaxSquadmates"/>: the player structure points at three squad members, and the
 /// squad build gives a machine to squad member <c>i</c> for slot <c>i + 1</c> only while there is such a member
-/// (docs/retail/shell/squad-and-crew.md#the-rows: the player's row and three squad positions).</para>
+/// (docs/retail/shell/squad-and-crew.md#the-rows: the player's row and three squad positions). ES1's career record holds four
+/// pilot entries, the player's among them.</para>
 ///
 /// <para>A remove is refused as <see cref="RosterDeletion.Check"/> refuses a roster delete: while an objective, an action
 /// or an order names the squadmate, or it fires an action of its own; its records then go as a roster delete's do
@@ -26,7 +27,6 @@ public static class SquadRoster {
 
 	private const int MechRow = MissionSchema.MechRow;
 	private const int GroupRow = MissionSchema.GroupRow;
-	private const short MechRoster = 0;
 
 	/// <summary>
 	/// The row-12 GUID a member slot of group 0 names, as its base gives it, or <c>-1</c> when it names
@@ -34,12 +34,12 @@ public static class SquadRoster {
 	/// </summary>
 	/// <param name="layout">The mission layout.</param>
 	/// <param name="slot">The member slot.</param>
-	public static short Member(Es2MissionLayout layout, int slot) {
-		if (Group(layout) is not { } group || slot < 0 || slot >= group.MemberRefs.Length) {
+	public static short Member(MissionLayout layout, int slot) {
+		if (Group(layout) is not { } group || slot < 0 || slot >= layout.Schema.MembersPerGroup) {
 			return -1;
 		}
 
-		short guid = group.MemberRefs[slot];
+		short guid = layout.Schema.GroupMember(slot).Get(group);
 		return guid != -1 && layout.Entry(MechRow, guid) != null ? guid : (short)-1;
 	}
 
@@ -49,8 +49,8 @@ public static class SquadRoster {
 	/// member slot <c>k</c>.
 	/// </summary>
 	/// <param name="layout">The mission's layout.</param>
-	public static int Positions(Es2MissionLayout layout) {
-		int slots = Group(layout)?.MemberRefs.Length ?? 0;
+	public static int Positions(MissionLayout layout) {
+		int slots = Group(layout) != null ? layout.Schema.MembersPerGroup : 0;
 		int positions = 1;
 		while (positions < slots && Member(layout, positions) != -1) {
 			positions++;
@@ -61,13 +61,13 @@ public static class SquadRoster {
 
 	/// <summary>Why a squadmate cannot be added to a document, or null when one can.</summary>
 	/// <param name="document">The mission document.</param>
-	public static string? WhyNoAdd(Es2MissionDocument document) {
+	public static string? WhyNoAdd(MissionDocument document) {
 		var layout = document.Layout;
 		if (layout.Squad == -1) {
 			return "The mission has no player's squad.";
 		}
 
-		if (Group(layout) is not { } group) {
+		if (Group(layout) == null) {
 			return "The player's squad is not a group of HERCs.";
 		}
 
@@ -78,7 +78,7 @@ public static class SquadRoster {
 
 		// A member set past the slot the add fills joins the run with it.
 		int after = positions + 1;
-		while (after < group.MemberRefs.Length && Member(layout, after) != -1) {
+		while (after < layout.Schema.MembersPerGroup && Member(layout, after) != -1) {
 			after++;
 		}
 
@@ -95,7 +95,7 @@ public static class SquadRoster {
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record to append.</param>
 	/// <param name="guid">The new GUID.</param>
-	public static MsnEdit Add(Es2MissionDocument document, MechRosterEntry144 record, out short guid) {
+	public static MsnEdit Add(MissionDocument document, MapObject record, out short guid) {
 		if (WhyNoAdd(document) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -105,7 +105,7 @@ public static class SquadRoster {
 		short added = -1;
 		var change = document.Change(() => {
 			document.Append(MechRow, record, out added);
-			document.SetField(Es2Field.GroupMember(slot), squad, added);
+			document.SetField(document.Schema.GroupMember(slot), squad, added);
 		});
 		guid = added;
 		return change;
@@ -118,7 +118,7 @@ public static class SquadRoster {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="member">The member slot of group 0, from 1.</param>
-	public static (short Guid, RosterDeleteCheck Check)? Check(Es2MissionDocument document, int member) {
+	public static (short Guid, RosterDeleteCheck Check)? Check(MissionDocument document, int member) {
 		var layout = document.Layout;
 		int positions = Positions(layout);
 		if (member < 1 || member >= positions) {
@@ -140,11 +140,11 @@ public static class SquadRoster {
 	/// Removes the squadmate in one of group 0's member slots as one <see cref="MissionDocument.Change"/>:
 	/// each later squadmate moves up a slot in the record supplying it, the last slot of the run is unset in every record
 	/// of the group, and the squadmate's records go as a roster delete's do. Throws <see cref="InvalidOperationException"/>
-	/// when <see cref="Check(Es2MissionDocument, int)"/> finds no squadmate there or the mission names or needs it.
+	/// when <see cref="Check(MissionDocument, int)"/> finds no squadmate there or the mission names or needs it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="member">The member slot of group 0.</param>
-	public static MsnEdit Remove(Es2MissionDocument document, int member) {
+	public static MsnEdit Remove(MissionDocument document, int member) {
 		if (Check(document, member) is not var (guid, check)) {
 			throw new InvalidOperationException($"Squadmate {member} is not one of its own.");
 		}
@@ -159,16 +159,16 @@ public static class SquadRoster {
 		var later = Enumerable.Range(member + 1, positions - member - 1).Select(slot => Member(layout, slot)).ToList();
 		return document.Change(() => {
 			for (int slot = member; slot < positions - 1; slot++) {
-				document.SetField(Es2Field.GroupMember(slot), squad, later[slot - member]);
+				document.SetField(document.Schema.GroupMember(slot), squad, later[slot - member]);
 			}
 
-			document.SetField(Es2Field.GroupMember(positions - 1), squad, -1);
+			document.SetField(document.Schema.GroupMember(positions - 1), squad, -1);
 			RosterDeletion.Take(document, MechRow, guid, check);
 		});
 	}
 
 	/// <summary>
-	/// A squad HERC as a GUID-only record (<see cref="MissionDocument.Append"/> gives it one): <see cref="HercGroups.Machine"/>'s,
+	/// An ES2 squad HERC as a GUID-only record (<see cref="MissionDocument.Append"/> gives it one): <see cref="HercGroups.Machine"/>'s,
 	/// whose every other field is also <c>TRAIN1.MSN</c>'s player record's, mech 46 with the option it picks resolved.
 	/// </summary>
 	/// <param name="chassis">The HERC's chassis.</param>
@@ -178,8 +178,6 @@ public static class SquadRoster {
 		HercGroups.Machine(chassis, weapons, guidance);
 
 	// Group 0's base fields, when it is a group of HERCs.
-	private static MissionGroup164? Group(Es2MissionLayout layout) =>
-		layout.Entries(GroupRow) is { Count: > 0 } groups && groups[0].Fields is MissionGroup164 { MemberKind: MechRoster } group
-			? group
-			: null;
+	private static MapObject? Group(MissionLayout layout) =>
+		layout.Entries(GroupRow) is { Count: > 0 } groups && layout.Schema.MemberRow(groups[0].Fields) == MechRow ? groups[0].Fields : null;
 }
