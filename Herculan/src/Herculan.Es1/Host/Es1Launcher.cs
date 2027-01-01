@@ -310,6 +310,14 @@ public static class Es1Launcher {
 
 			mission = asked.Mission;
 			play(mission, asked.World);
+
+			// The mission leaves the code of a debriefing, which is the shell's to show and not the editor's. Left there when the
+			// window is closed from the editor, it would have the next start of the game take this mission's results for those of
+			// the career mission data\restore.dat names.
+			if (!Es1Shutdown.WriteExitCode(installRoot, 0)) {
+				Console.Error.WriteLine($"{ExitPath} does not open for writing in {installRoot}: the next start of the game may show a debriefing.");
+			}
+
 			if (window.Closed || TerminationSignal.Requested) {
 				return false;
 			}
